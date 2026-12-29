@@ -1,0 +1,2412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHRONOS EXPRESS · CS-2027 | 2027 时空列车票根</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@400;600;700&display=swap');
+
+    :root {
+      --bg-studio: #161310;
+      --accent: #c49a6c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background:
+        radial-gradient(ellipse at 20% 0%, rgba(196, 154, 108, 0.14) 0%, transparent 55%),
+        radial-gradient(ellipse at 85% 95%, rgba(120, 86, 54, 0.14) 0%, transparent 50%),
+        var(--bg-studio);
+      color: #f3efe8;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .font-serif-editorial {
+      font-family: 'Noto Serif SC', Georgia, 'Times New Roman', serif;
+    }
+
+    .ticket-paper {
+      background-color: #f5f1e9;
+      background-image:
+        radial-gradient(rgba(30, 28, 26, 0.032) 1px, transparent 0),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.5) 0%, rgba(220, 210, 195, 0.18) 100%);
+      background-size: 16px 16px, 100% 100%;
+      color: #1e1c1a;
+      box-shadow:
+        0 28px 65px -15px rgba(0, 0, 0, 0.72),
+        0 2px 6px rgba(0, 0, 0, 0.35),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+    }
+
+    .ticket-obsidian {
+      background-color: #1b1917;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 0),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(0, 0, 0, 0.25) 100%);
+      background-size: 16px 16px, 100% 100%;
+      color: #f0ebe1;
+      box-shadow:
+        0 28px 65px -15px rgba(0, 0, 0, 0.85),
+        0 0 0 1px rgba(196, 154, 108, 0.28),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+
+    .ticket-notch {
+      position: relative;
+    }
+
+    .ticket-notch::before,
+    .ticket-notch::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #161310;
+      z-index: 10;
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.55);
+    }
+
+    .ticket-notch::before { left: -12px; }
+    .ticket-notch::after { right: -12px; }
+
+    .sticker-frame {
+      position: relative;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+      cursor: pointer;
+    }
+
+    .sticker-frame:hover,
+    .sticker-frame.peeled {
+      transform: translateY(-3px) rotate(-1.5deg);
+      box-shadow: 0 14px 26px -8px rgba(0, 0, 0, 0.35);
+    }
+
+    .sticker-peel-corner {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 24px;
+      height: 24px;
+      background: linear-gradient(315deg, rgba(0, 0, 0, 0.22) 0%, rgba(255, 255, 255, 0.72) 48%, rgba(255, 255, 255, 0.92) 52%, transparent 56%);
+      transition: transform 0.3s ease;
+      pointer-events: none;
+    }
+
+    .sticker-frame.peeled .sticker-peel-corner {
+      transform: scale(1.35) translate(-3px, -3px);
+    }
+
+    .persona-card {
+      transition: all 0.22s ease;
+    }
+
+    .persona-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(196, 154, 108, 0.6);
+    }
+
+    .persona-card.active {
+      border-color: #c49a6c;
+      background: rgba(196, 154, 108, 0.12);
+      box-shadow: 0 0 0 1px rgba(196, 154, 108, 0.35);
+    }
+
+    .fade-in {
+      animation: fadeIn 0.36s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .toast-banner {
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-700/40 selection:text-amber-100">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 border-b border-stone-800/80 bg-[#161310]/85 backdrop-blur-md">
+    <div class="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6">
+      <button id="brandResetBtn" type="button" class="flex items-center gap-2.5 text-left group">
+        <svg class="h-5 w-8 text-[#c49a6c] transition-transform group-hover:scale-105" viewBox="0 0 64 24" fill="none" aria-hidden="true">
+          <path d="M2 12 L7 5 L11 19 L15 8 L19 15 L23 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="32" cy="12" rx="5.5" ry="7.5" transform="rotate(28 32 12)" fill="currentColor"/>
+          <path d="M29.5 16.5 C31.5 13 32.5 11 34.5 7.5" stroke="#161310" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M40 12 Q45 5 51 12 T62 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <div class="font-mono-tech text-xs font-semibold tracking-[0.18em] text-stone-100">CHRONOS EXPRESS</div>
+          <div class="font-mono-tech text-[10px] tracking-[0.12em] text-stone-400" data-i18n="navSubtitle">CS-2027 时空列车票根</div>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button id="audioToggleBtn" type="button" class="flex items-center gap-1.5 rounded-full border border-stone-700/80 bg-stone-900/70 px-3 py-1.5 font-mono-tech text-[11px] tracking-wider text-stone-300 transition hover:border-[#c49a6c]/60 hover:text-amber-100">
+          <span id="audioDot" class="h-1.5 w-1.5 rounded-full bg-stone-500"></span>
+          <span id="audioLabel">配乐 关</span>
+        </button>
+
+        <button id="langToggleBtn" type="button" class="rounded-full border border-stone-700/80 bg-stone-900/70 px-3 py-1.5 font-mono-tech text-[11px] tracking-wider text-stone-200 transition hover:border-[#c49a6c]/60 hover:text-amber-100">
+          EN / 中文
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Stage Container -->
+  <main class="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-9">
+    <!-- Step Progress Bar -->
+    <div id="stepIndicator" class="mb-7 flex flex-wrap items-center justify-center gap-2 font-mono-tech text-[11px] tracking-[0.1em] text-stone-500">
+      <span data-step-badge="1" class="rounded-full px-2.5 py-0.5 text-amber-200 bg-amber-900/30 border border-amber-700/40" data-i18n="badge1">01 填票登车</span>
+      <span class="text-stone-700">—</span>
+      <span data-step-badge="2" class="rounded-full px-2.5 py-0.5" data-i18n="badge2">02 选节车厢</span>
+      <span class="text-stone-700">—</span>
+      <span data-step-badge="3" class="rounded-full px-2.5 py-0.5" data-i18n="badge3">03 安检滤除</span>
+      <span class="text-stone-700">—</span>
+      <span data-step-badge="4" class="rounded-full px-2.5 py-0.5" data-i18n="badge4">04 专属车票</span>
+    </div>
+
+    <!-- STEP 1: PERSONALIZE TRAIN TICKET -->
+    <section id="step1" class="fade-in mx-auto max-w-2xl">
+      <div class="mb-7 text-center">
+        <div class="mb-2 inline-flex items-center gap-2 rounded-full border border-stone-800 bg-stone-900/60 px-3 py-1 font-mono-tech text-[11px] tracking-[0.16em] text-[#c49a6c]">
+          <span>CS-2027</span>
+          <span>·</span>
+          <span data-i18n="editionBadge">2026.12.31 23:59 准点发车</span>
+        </div>
+        <h1 class="mt-2 font-serif-editorial text-2xl font-semibold tracking-tight text-stone-100 sm:text-3xl" data-i18n="heroTitle">
+          把烦心事留在 2026 站，领一张开往 2027 的时空列车票。
+        </h1>
+        <p class="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-stone-400" data-i18n="heroSubtitle">
+          填上你的名字（也可放一张今年的纪念照），选一节喜欢的主题车厢，过完 2026 安检门，领一张带座位号、配乐和专属小画的 2027 车票。
+        </p>
+      </div>
+
+      <div class="rounded-2xl border border-stone-800/90 bg-[#1e1a16]/90 p-5 shadow-2xl sm:p-7">
+
+        <!-- Passenger Name + Optional Photo -->
+        <div class="grid grid-cols-1 gap-4 border-b border-stone-800/80 pb-5 sm:grid-cols-12 sm:items-end">
+          <div class="sm:col-span-7">
+            <label for="passengerNameInput" class="block text-xs font-medium tracking-wide text-[#c49a6c]" data-i18n="nameLabel">
+              乘车人姓名／昵称（实名印在车票上）
+            </label>
+            <input
+              id="passengerNameInput"
+              type="text"
+              maxlength="18"
+              class="mt-2 w-full rounded-xl border border-stone-700/80 bg-stone-950/70 px-4 py-2.5 text-sm text-stone-100 placeholder-stone-500 outline-none transition focus:border-[#c49a6c]"
+              placeholder="输入你的名字或昵称（例：黑石、小晚）"
+            />
+          </div>
+
+          <div class="sm:col-span-5">
+            <label class="block text-xs font-medium tracking-wide text-stone-400" data-i18n="photoLabel">
+              车票纪念照（选填）
+            </label>
+            <div class="mt-2 flex items-center gap-2.5">
+              <label for="photoUploadInput" class="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-stone-700 bg-stone-950/50 px-3 py-2.5 text-xs text-stone-300 transition hover:border-[#c49a6c]/70 hover:text-amber-100">
+                <span id="photoPreviewThumb" class="hidden h-6 w-6 overflow-hidden rounded-md border border-stone-600"></span>
+                <span id="photoUploadText" data-i18n="uploadPhotoBtn">+ 上传一张照片</span>
+              </label>
+              <input id="photoUploadInput" type="file" accept="image/*" class="hidden" />
+              <button id="clearPhotoBtn" type="button" class="hidden rounded-lg border border-stone-700 px-2.5 py-2 text-xs text-stone-400 transition hover:border-stone-500 hover:text-stone-200" title="移除照片">✕</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Thing to be Filtered at Gate -->
+        <div class="mt-5">
+          <label class="block text-xs font-medium tracking-wide text-[#c49a6c]" data-i18n="noiseLabel">
+            过安检时，想自动滤除哪一件 2026 的烦心事？（不带它上车）
+          </label>
+          <div id="noiseChips" class="mt-3 flex flex-wrap gap-2"></div>
+          <input
+            id="customNoiseInput"
+            type="text"
+            maxlength="22"
+            class="mt-3 w-full rounded-xl border border-stone-700/80 bg-stone-950/70 px-4 py-2.5 text-sm text-stone-100 placeholder-stone-500 outline-none transition focus:border-[#c49a6c]"
+            placeholder="也可以自己写一句（例：没完没了的加班、总是犹豫）..."
+          />
+        </div>
+
+        <!-- Optional 2027 Destination Mood -->
+        <div class="mt-5">
+          <label class="block text-xs font-medium tracking-wide text-stone-400" data-i18n="destLabel">
+            抵达 2027 站时，最想带着的好状态（选填，留空则由车厢主理人定调）
+          </label>
+          <div id="destChips" class="mt-2.5 flex flex-wrap gap-2"></div>
+          <input
+            id="customDestInput"
+            type="text"
+            maxlength="18"
+            class="mt-2.5 w-full rounded-xl border border-stone-800 bg-stone-950/50 px-4 py-2 text-sm text-stone-100 placeholder-stone-500 outline-none transition focus:border-[#c49a6c]"
+            placeholder="例如：松弛自在、平安顺遂、眼里有光..."
+          />
+        </div>
+
+        <div class="mt-7 flex flex-col items-center justify-between gap-3 border-t border-stone-800/80 pt-5 sm:flex-row">
+          <p class="font-mono-tech text-[11px] text-stone-500" data-i18n="disclaimerShort">
+            票价 ￥0（仅需放下 1 件烦心事）· 互动小游戏
+          </p>
+          <button id="toStep2Btn" type="button" class="w-full rounded-xl bg-[#c49a6c] px-6 py-3 text-xs font-semibold tracking-wider text-[#161310] transition hover:bg-[#d4ae84] sm:w-auto">
+            <span data-i18n="nextToTune">下一步：选择你的主题车厢 →</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2: CHOOSE 1 OF 5 THEMED CARS -->
+    <section id="step2" class="hidden fade-in mx-auto max-w-3xl">
+      <div class="mb-6 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
+        <div>
+          <div class="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-[#c49a6c]" data-i18n="step2Eyebrow">
+            CS-2027 时空专列 · 01–05 号主题车厢（周一至周五）
+          </div>
+          <h2 class="mt-1 font-serif-editorial text-2xl font-semibold text-stone-100" data-i18n="step2Title">
+            你想登上哪一节车厢，开往 2027？
+          </h2>
+        </div>
+        <button id="randomPersonaBtn" type="button" class="rounded-full border border-stone-700 bg-stone-900/70 px-3.5 py-1.5 text-xs text-amber-200 transition hover:border-[#c49a6c] hover:bg-amber-900/20">
+          ✦ <span data-i18n="surpriseMe">随机分配靠窗座</span>
+        </button>
+      </div>
+
+      <!-- 5 Car Cards -->
+      <div id="personaGrid" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5"></div>
+
+      <!-- Selected Car Reflection Box -->
+      <div id="personaPromptBox" class="mt-5 rounded-2xl border border-stone-800/90 bg-[#1e1a16]/95 p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-800/80 pb-3">
+          <div class="flex items-center gap-2.5">
+            <span id="promptCarBadge" class="rounded bg-amber-900/35 px-2 py-0.5 font-mono-tech text-[10px] tracking-widest text-[#c49a6c]">04车</span>
+            <span id="promptPersonaName" class="font-serif-editorial text-base font-semibold text-stone-100"></span>
+          </div>
+          <span id="promptGiftBadge" class="text-xs text-[#c49a6c]"></span>
+        </div>
+
+        <p id="promptQuestion" class="mt-4 font-serif-editorial text-base leading-relaxed text-stone-200"></p>
+        <div id="promptAnswerChips" class="mt-3.5 grid grid-cols-1 gap-2 sm:grid-cols-3"></div>
+
+        <div class="mt-6 flex items-center justify-between gap-3 border-t border-stone-800/80 pt-4">
+          <button id="backToStep1Btn" type="button" class="rounded-lg border border-stone-700/80 px-4 py-2 text-xs text-stone-300 transition hover:border-stone-500 hover:text-white">
+            ← <span data-i18n="back">返回修改</span>
+          </button>
+          <button id="startFilterBtn" type="button" class="rounded-xl bg-[#c49a6c] px-6 py-2.5 text-xs font-semibold tracking-wider text-[#161310] transition hover:bg-[#d4ae84]">
+            <span data-i18n="filterAndPrint">过安检滤除 · 立即出票！</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3: SECURITY GATE FILTER ANIMATION -->
+    <section id="step3" class="hidden fade-in mx-auto max-w-2xl py-8 text-center">
+      <div class="rounded-2xl border border-stone-800/90 bg-[#1b1714]/95 p-6 shadow-2xl sm:p-10">
+        <div class="font-mono-tech text-[11px] tracking-[0.22em] text-[#c49a6c]">CHRONOS EXPRESS · CS-2027 GATE</div>
+        <h2 id="calibratingStatus" class="mt-2 font-serif-editorial text-xl text-stone-100">
+          正在通过 2026 站安检门，为你滤除烦心事并签发车票...
+        </h2>
+
+        <div class="relative mt-6 overflow-hidden rounded-xl border border-stone-800 bg-[#120f0d] p-2">
+          <canvas id="filterCanvas" class="h-44 w-full block"></canvas>
+        </div>
+
+        <div class="mt-4 flex items-center justify-between font-mono-tech text-[11px] text-stone-400">
+          <span id="animFromLabel">2026 站安检</span>
+          <span id="animPercent" class="text-[#c49a6c]">0%</span>
+          <span id="animToLabel">开往 2027 站</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 4: GENERATED TRAIN TICKET STUB + HD PNG EXPORT -->
+    <section id="step4" class="hidden fade-in mx-auto max-w-4xl">
+      <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+
+        <!-- Left / Center: Authentic Tactile Train Ticket Stub -->
+        <div class="flex flex-col items-center lg:col-span-7">
+          <div id="ticketCard" class="ticket-paper w-full max-w-[396px] rounded-sm transition-all duration-300">
+            <!-- Top 70%: Main Ticket Stub (Bookmark Proportions) -->
+            <div class="px-6 pt-5 pb-4 sm:px-7">
+              <!-- Top Train Bar -->
+              <div class="flex items-center justify-between border-y border-dashed border-current/25 py-1.5 font-mono-tech text-[10px] tracking-[0.14em] opacity-80">
+                <span>CHRONOS EXPRESS</span>
+                <span id="stubTrainNo" class="font-semibold">CS-2027 · 04车</span>
+              </div>
+
+              <!-- Big Station Route (2026 STN -> 2027 STN) -->
+              <div class="mt-3.5 flex items-center justify-between">
+                <div>
+                  <div class="font-mono-tech text-[9px] tracking-[0.14em] opacity-55" data-i18n="depStationLabel">发站 DEPARTURE</div>
+                  <div class="font-sans text-[28px] font-bold tracking-tight leading-tight">2026<span class="ml-1 text-xs font-normal opacity-70" data-i18n="stnSuffix">站</span></div>
+                </div>
+                <div class="flex flex-col items-center px-2">
+                  <span class="font-mono-tech text-[9px] tracking-[0.18em] opacity-60">CS-2027</span>
+                  <span class="font-mono-tech text-base leading-none opacity-80">──▶</span>
+                  <span class="mt-0.5 font-mono-tech text-[8.5px] opacity-55">23:59 DEP</span>
+                </div>
+                <div class="text-right">
+                  <div class="font-mono-tech text-[9px] tracking-[0.14em] opacity-55" data-i18n="arrStationLabel">到站 ARRIVAL</div>
+                  <div class="font-sans text-[28px] font-bold tracking-tight leading-tight">2027<span class="ml-1 text-xs font-normal opacity-70" data-i18n="stnSuffix2">站</span></div>
+                </div>
+              </div>
+
+              <!-- Passenger & Seat Info Grid (+ Optional Photo) -->
+              <div class="mt-3 flex items-center justify-between gap-3 border-y border-current/20 py-2.5">
+                <div class="grid flex-1 grid-cols-2 gap-x-2 gap-y-1.5 text-[11px]">
+                  <div class="min-w-0">
+                    <div class="font-mono-tech text-[8.5px] tracking-[0.1em] opacity-55" data-i18n="passengerTag">乘车人 PASSENGER</div>
+                    <div id="stubPassengerName" class="truncate font-serif-editorial text-[13px] font-semibold"></div>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="font-mono-tech text-[8.5px] tracking-[0.1em] opacity-55" data-i18n="seatTag">车厢座位 CAR / SEAT</div>
+                    <div id="stubSeatText" class="truncate font-mono-tech text-[11px] font-semibold"></div>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="font-mono-tech text-[8.5px] tracking-[0.1em] opacity-55" data-i18n="depTimeTag">发车时间 DEPART</div>
+                    <div class="truncate font-mono-tech text-[10.5px] opacity-85">2026.12.31 23:59</div>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="font-mono-tech text-[8.5px] tracking-[0.1em] opacity-55" data-i18n="fareTag">票价 FARE</div>
+                    <div id="stubFareText" class="truncate text-[10.5px] font-medium opacity-90"></div>
+                  </div>
+                </div>
+
+                <!-- Optional Passenger Photo -->
+                <div id="stubPhotoWrap" class="hidden shrink-0 rounded-md border border-current/20 bg-white/85 p-1 shadow-sm">
+                  <img id="stubPhotoImg" src="" alt="Passenger" class="h-14 w-14 rounded-[3px] object-cover" style="object-position: 50% 20%;" />
+                </div>
+              </div>
+
+              <!-- Security Filter Bar: 安检已滤除 -> 带去 2027 -->
+              <div class="mt-2.5 grid grid-cols-2 gap-2 rounded-md border border-current/15 bg-current/[0.03] px-3 py-2 text-[11px]">
+                <div class="min-w-0">
+                  <div class="font-mono-tech text-[8.5px] tracking-[0.08em] opacity-60" data-i18n="filteredLabel">安检已滤除</div>
+                  <div id="stubFilteredText" class="leading-snug font-medium line-through decoration-current/45 opacity-80 text-[10.5px]"></div>
+                </div>
+                <div class="min-w-0 border-l border-current/15 pl-2.5">
+                  <div class="font-mono-tech text-[8.5px] tracking-[0.08em] opacity-60" data-i18n="carryLabel">轻装带去 2027</div>
+                  <div id="stubCarryText" class="leading-snug font-semibold text-[10.5px]"></div>
+                </div>
+              </div>
+
+              <!-- Signature Coffee-Bean Filter Tunnel Waveform -->
+              <div class="my-3.5 flex flex-col items-center">
+                <svg class="h-11 w-full max-w-[280px]" viewBox="0 0 290 56" fill="none" aria-label="Calibration waveform">
+                  <line x1="6" y1="28" x2="284" y2="28" stroke="currentColor" stroke-opacity="0.2" stroke-dasharray="3 3" stroke-width="1"/>
+                  <path d="M8 28 L16 28 L21 18 L27 39 L33 11 L39 45 L45 20 L51 35 L58 6 L65 50 L72 17 L79 40 L86 22 L93 36 L100 19 L106 32 L113 28 L122 28" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <g transform="translate(145, 28) rotate(28)">
+                    <ellipse cx="0" cy="0" rx="9.5" ry="13.5" fill="currentColor"/>
+                    <path d="M0 -10.5 C3 -4 -3 4 0 10.5" stroke="var(--bean-seam, #f5f1e9)" stroke-width="2" stroke-linecap="round"/>
+                  </g>
+                  <path d="M168 28 Q182 10 196 28 T224 28 T252 28 T280 28" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+                <div id="stubWaveCaption" class="font-mono-tech text-[9px] tracking-[0.16em] opacity-60">安检滤波通过 · 轻装登车</div>
+              </div>
+
+              <!-- Quote & Blessing -->
+              <div class="my-2.5 text-center px-1">
+                <p id="stubQuoteMain" class="font-serif-editorial text-[14px] leading-relaxed font-semibold"></p>
+                <p id="stubQuoteSub" class="mt-0.5 font-serif-editorial text-[11.5px] leading-snug opacity-70"></p>
+                <p id="stubWhisper" class="mt-1.5 text-[11px] opacity-80"></p>
+              </div>
+
+              <!-- Car Host, Coffee & QR Row -->
+              <div class="mt-3.5 flex items-end justify-between gap-3 pt-1">
+                <div class="flex-1 min-w-0">
+                  <div id="stubCarLine" class="font-mono-tech text-[10px] tracking-[0.08em] opacity-70 truncate"></div>
+                  <div id="stubFlavorLine" class="mt-1 border-b border-current/25 pb-1 font-mono-tech text-[10.5px] font-medium truncate"></div>
+                  <div id="stubFlavorNote" class="mt-1 text-[8.5px] opacity-60 truncate">实体挂耳礼盒筹备中 · 凭此电子票根享首批特惠</div>
+                </div>
+                <div class="flex shrink-0 flex-col items-center">
+                  <canvas id="miniQrCanvas" width="52" height="52" class="h-[52px] w-[52px] rounded-[2px]"></canvas>
+                  <span id="stubQrCaption" class="mt-1 font-mono-tech text-[8px] tracking-[0.06em] opacity-75">扫码领同款车票</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Perforated Tear-off Divider -->
+            <div class="ticket-notch flex items-center px-4 py-1">
+              <div class="w-full border-t-[1.5px] border-dashed border-current/30"></div>
+            </div>
+
+            <!-- Bottom 30%: Detachable Car Souvenir Art Sticker -->
+            <div class="px-6 pt-2.5 pb-4 text-center sm:px-7">
+              <div id="stubArtHeader" class="font-mono-tech text-[9.5px] tracking-[0.14em] opacity-75">副券 · 车厢限定纪念画贴纸</div>
+
+              <div class="mt-2.5 flex justify-center">
+                <button id="stickerPeelBtn" type="button" title="点击试揭贴纸 / Tap to preview peel" class="sticker-frame overflow-hidden rounded-xl border border-current/20 shadow-md">
+                  <canvas id="personaArtCanvas" width="220" height="142" class="block h-[106px] w-[164px]"></canvas>
+                  <span class="sticker-peel-corner"></span>
+                </button>
+              </div>
+
+              <div id="stubArtTitle" class="mt-2 font-serif-editorial text-[11px] font-medium opacity-80"></div>
+
+              <div class="mt-2 flex items-center justify-between border-t border-current/15 pt-2 font-mono-tech text-[8.5px] tracking-[0.05em] opacity-55">
+                <span>CHRONOS SOUL LAB · 出品</span>
+                <span>2027 MINI-GAME</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Actions & Controls Panel -->
+        <div class="lg:col-span-5">
+          <div class="rounded-2xl border border-stone-800/90 bg-[#1e1a16]/90 p-5 sm:p-6">
+            <div class="font-mono-tech text-[11px] tracking-[0.16em] text-[#c49a6c]" data-i18n="readyEyebrow">
+              CS-2027 时空列车车票已签发
+            </div>
+            <h3 id="resultHeading" class="mt-1 font-serif-editorial text-xl font-semibold text-stone-100"></h3>
+            <p id="resultSubtext" class="mt-2 text-xs leading-relaxed text-stone-400"></p>
+
+            <!-- Primary Download Button -->
+            <button id="downloadPngBtn" type="button" class="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#c49a6c] px-5 py-3.5 text-xs font-semibold tracking-wider text-[#161310] shadow-lg transition hover:bg-[#d5b086]">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span data-i18n="downloadBtn">一键保存高清列车票根 (PNG)</span>
+            </button>
+
+            <!-- Photo Position Adjuster (shown when a photo is uploaded) -->
+            <div id="photoPosControl" class="hidden mt-4 rounded-xl border border-stone-800/80 bg-stone-950/50 p-3">
+              <div class="flex items-center justify-between text-[11px] text-stone-300">
+                <span>调整纪念照位置（上下）</span>
+                <span id="photoPosValue" class="font-mono-tech text-[10px] text-[#c49a6c]">20%</span>
+              </div>
+              <input id="photoPosSlider" type="range" min="0" max="100" value="20" class="mt-2 h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-stone-800 accent-[#c49a6c]" />
+              <div class="mt-1 flex justify-between font-mono-tech text-[9px] text-stone-500">
+                <span>偏上（防切头）</span>
+                <span>居中</span>
+                <span>偏下</span>
+              </div>
+            </div>
+
+            <!-- Paper / Obsidian Theme Switch -->
+            <div class="mt-4">
+              <div class="mb-2 text-[11px] text-stone-400" data-i18n="paperStyleLabel">
+                切换车票纸质风格
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="themePaperBtn" type="button" class="rounded-lg border border-[#c49a6c] bg-[#c49a6c]/15 px-3 py-2 text-xs text-amber-100 transition">
+                  <span data-i18n="stylePaper">暖白棉纸票</span>
+                </button>
+                <button id="themeObsidianBtn" type="button" class="rounded-lg border border-stone-700 bg-stone-900/70 px-3 py-2 text-xs text-stone-300 transition hover:border-stone-500">
+                  <span data-i18n="styleObsidian">深炭黑石票</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Sound & Copy Controls -->
+            <div class="mt-4 grid grid-cols-2 gap-2">
+              <button id="resultBgmBtn" type="button" class="rounded-lg border border-stone-700/90 bg-stone-900/60 px-3 py-2.5 text-xs text-stone-200 transition hover:border-[#c49a6c]/60">
+                ♫ <span id="resultBgmText" data-i18n="playBgm">聆听车厢配乐</span>
+              </button>
+              <button id="copyShareTextBtn" type="button" class="rounded-lg border border-stone-700/90 bg-stone-900/60 px-3 py-2.5 text-xs text-stone-200 transition hover:border-[#c49a6c]/60">
+                ⧉ <span data-i18n="copyCaption">复制晒票文案</span>
+              </button>
+            </div>
+
+            <!-- Switch Car / Restart -->
+            <div class="mt-5 border-t border-stone-800/80 pt-4 flex flex-col gap-2">
+              <button id="tryAnotherPersonaBtn" type="button" class="w-full rounded-lg border border-stone-700/80 px-4 py-2.5 text-xs text-stone-300 transition hover:border-[#c49a6c]/50 hover:text-amber-100">
+                ↻ <span data-i18n="tryAnother">换一节主题车厢（看其他 4 幅纪念画）</span>
+              </button>
+              <button id="restartAllBtn" type="button" class="w-full rounded-lg px-4 py-2 text-xs text-stone-500 transition hover:text-stone-300">
+                <span data-i18n="restartAll">修改乘车人、照片或滤除事项</span>
+              </button>
+            </div>
+
+            <!-- QR Note -->
+            <div class="mt-5 rounded-xl border border-stone-800/70 bg-stone-950/50 p-3.5 text-[11.5px] leading-relaxed text-stone-400">
+              <div class="font-mono-tech text-[10px] tracking-[0.12em] text-[#c49a6c]" data-i18n="qrInfoTitle">车票二维码的玩法</div>
+              <p class="mt-1" data-i18n="qrInfoBody">
+                部署到独立站后，朋友扫描你发在朋友圈或小红书的车票二维码，就能直接进站听同款车厢配乐，并领一张写着自己名字和座位号的 CS-2027 时空列车票。
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- In-page Toast -->
+  <div id="toast" class="toast-banner pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-4 rounded-full border border-[#c49a6c]/50 bg-[#1e1a16]/95 px-5 py-2.5 text-xs text-amber-100 opacity-0 shadow-2xl"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================
+      // 1. BILINGUAL DICTIONARY (SIMPLIFIED CHINESE + ENGLISH)
+      // =========================================================
+      const I18N = {
+        zh: {
+          navSubtitle: 'CS-2027 时空列车票根',
+          badge1: '01 填票登车',
+          badge2: '02 选节车厢',
+          badge3: '03 安检滤除',
+          badge4: '04 专属车票',
+          editionBadge: '2026.12.31 23:59 准点发车',
+          heroTitle: '将旧岁杂念止于 2026 站，轻装登上开往 2027 的时空列车。',
+          heroSubtitle: '署上你的名字与一张年度影像，择一节心仪的车厢。在岁末的安检门前滤去喧嚣，带走一枚属于 2027 的车票、旋律与印记。',
+          nameLabel: '乘车人姓名／昵称（实名印在车票上）',
+          namePlaceholder: '输入你的名字或昵称（例：黑石、小晚）',
+          photoLabel: '车票纪念照（选填）',
+          uploadPhotoBtn: '+ 上传一张照片',
+          changePhotoBtn: '更换照片',
+          noiseLabel: '过安检时，想在 2026 站滤除哪些旧执念？（可多选，最多 3 项）',
+          noisePlaceholder: '也可以自己写一句（例：没完没了的加班、总是犹豫）...',
+          destLabel: '开往 2027，你想把哪些心境带在身边？（可多选，最多 3 项）',
+          destPlaceholder: '例如：松弛自在、平安顺遂、眼里有光...',
+          disclaimerShort: '票价 ￥0（仅需放下 1 件烦心事）· 互动小游戏',
+          nextToTune: '下一步：选择你的主题车厢 →',
+          step2Eyebrow: 'CS-2027 时空专列 · 01–05 号主题车厢（周一至周五）',
+          step2Title: '你想登上哪一节车厢，开往 2027？',
+          surpriseMe: '随机分配靠窗座',
+          back: '返回修改',
+          filterAndPrint: '过安检滤除 · 立即出票！',
+          depStationLabel: '发站 DEPARTURE',
+          arrStationLabel: '到站 ARRIVAL',
+          stnSuffix: '站',
+          stnSuffix2: '站',
+          passengerTag: '乘车人',
+          seatTag: '车厢座位',
+          depTimeTag: '发车时间',
+          fareTag: '票价',
+          filteredLabel: '安检已滤除',
+          carryLabel: '轻装带去 2027',
+          readyEyebrow: 'CS-2027 时空列车车票已签发',
+          downloadBtn: '一键保存高清列车票根 (PNG)',
+          paperStyleLabel: '切换车票纸质风格',
+          stylePaper: '暖白棉纸票',
+          styleObsidian: '深炭黑石票',
+          playBgm: '聆听车厢配乐',
+          pauseBgm: '暂停车厢配乐',
+          copyCaption: '复制晒票文案',
+          tryAnother: '换一节主题车厢（看其他 4 幅纪念画）',
+          restartAll: '修改乘车人、照片或滤除事项',
+          qrInfoTitle: '车票二维码的玩法',
+          qrInfoBody: '部署到独立站后，朋友扫描你发在朋友圈或小红书的车票二维码，就能直接进站听同款车厢配乐，并领一张写着自己名字和座位号的 CS-2027 时空列车票。',
+          audioOnLabel: '配乐 开',
+          audioOffLabel: '配乐 关',
+          toastDownloaded: '已保存高清 CS-2027 时空列车票根 PNG！',
+          toastCopied: '已复制晒票文案，可直接发朋友圈或小红书！',
+          toastPeel: '实体版中，这幅副券小画会做成可撕贴纸，贴在杯子或手机壳上。',
+          toastAudioOn: '已开启车厢专属配乐',
+          toastAudioOff: '已暂停配乐',
+          toastPhotoLoaded: '纪念照已添加，会一起印在车票上！'
+        },
+        en: {
+          navSubtitle: 'CS-2027 TIME TRAIN TICKET',
+          badge1: '01 TICKET',
+          badge2: '02 CAR',
+          badge3: '03 GATE',
+          badge4: '04 STUB',
+          editionBadge: 'DEPARTS DEC 31, 2026 · 23:59',
+          heroTitle: 'Filter out 2026’s worries at the gate. Board the 2027 Time Train.',
+          heroSubtitle: 'Add your name (and an optional photo), pick one of 5 themed train cars, pass the coffee-bean security filter, and print your CS-2027 ticket with original art & ambient sound.',
+          nameLabel: 'PASSENGER NAME (PRINTED ON TICKET)',
+          namePlaceholder: 'Your name or nickname (e.g., Alex, Black)',
+          photoLabel: 'TICKET PHOTO (OPTIONAL)',
+          uploadPhotoBtn: '+ Add a Photo',
+          changePhotoBtn: 'Change Photo',
+          noiseLabel: 'WHAT TO FILTER AT GATE 2026? (UP TO 3)',
+          noisePlaceholder: 'Or type your own (e.g., endless overthinking)...',
+          destLabel: 'STATES TO CARRY INTO 2027 (UP TO 3)',
+          destPlaceholder: 'e.g., QUIET EASE, CLARITY, STARLIGHT...',
+          disclaimerShort: 'FARE: $0 (1 worry dropped) · Interactive Mini-Game',
+          nextToTune: 'NEXT: CHOOSE YOUR TRAIN CAR →',
+          step2Eyebrow: 'CHRONOS EXPRESS CS-2027 · CARS 01–05 (MON–FRI)',
+          step2Title: 'Which themed car will take you into 2027?',
+          surpriseMe: 'ASSIGN WINDOW SEAT',
+          back: 'BACK',
+          filterAndPrint: 'PASS GATE FILTER · PRINT TICKET',
+          depStationLabel: 'DEPARTURE',
+          arrStationLabel: 'ARRIVAL',
+          stnSuffix: ' STN',
+          stnSuffix2: ' STN',
+          passengerTag: 'PASSENGER',
+          seatTag: 'CAR / SEAT',
+          depTimeTag: 'DEPARTS',
+          fareTag: 'FARE',
+          filteredLabel: 'FILTERED AT GATE',
+          carryLabel: 'CARRYING TO 2027',
+          readyEyebrow: 'YOUR CS-2027 TICKET IS ISSUED',
+          downloadBtn: 'SAVE HD TRAIN TICKET (PNG)',
+          paperStyleLabel: 'TICKET PAPER FINISH',
+          stylePaper: 'Warm Cotton',
+          styleObsidian: 'Obsidian Black',
+          playBgm: 'Play Car BGM',
+          pauseBgm: 'Pause BGM',
+          copyCaption: 'Copy Caption',
+          tryAnother: 'Try Another Car (See All 5 Artworks)',
+          restartAll: 'Edit Passenger, Photo or Gate Filter',
+          qrInfoTitle: 'HOW THE TICKET QR WORKS',
+          qrInfoBody: 'Once deployed, friends can scan your shared ticket to hear the car’s ambient music and board CS-2027 with their own name and window seat.',
+          audioOnLabel: 'BGM ON',
+          audioOffLabel: 'BGM OFF',
+          toastDownloaded: 'HD CS-2027 Time Train Ticket PNG saved!',
+          toastCopied: 'Share caption copied!',
+          toastPeel: 'In the physical edition, peel this car artwork onto your cup or phone.',
+          toastAudioOn: 'Car ambient music playing',
+          toastAudioOff: 'Car ambient music paused',
+          toastPhotoLoaded: 'Photo added—it will print right on your ticket!'
+        }
+      };
+
+      const NOISE_PRESETS = [
+        { id: 'overthinking', zh: '反复内耗', en: 'OVERTHINKING' },
+        { id: 'burnout', zh: '心力透支', en: 'BURNOUT' },
+        { id: 'rushing', zh: '急于赶路', en: 'RUSHING' },
+        { id: 'stuck', zh: '方向迷雾', en: 'LOST FOCUS' },
+        { id: 'pleasing', zh: '迎合他人', en: 'PLEASING' },
+        { id: 'doubt', zh: '自我怀疑', en: 'SELF-DOUBT' },
+        { id: 'regret', zh: '耿耿于怀', en: 'OLD REGRETS' },
+        { id: 'comparing', zh: '无效比较', en: 'COMPARISON' },
+        { id: 'control', zh: '紧绷失控感', en: 'OVER-CONTROL' },
+        { id: 'delay', zh: '迟迟未启程', en: 'HESITATION' },
+        { id: 'noise', zh: '喧嚣与杂音', en: 'STATIC NOISE' },
+        { id: 'sleepless', zh: '深夜清醒', en: 'RESTLESS NIGHT' }
+      ];
+
+      const DEST_PRESETS = [
+        { id: 'axis', zh: '清醒笃定', en: 'CLEAR AXIS' },
+        { id: 'ease', zh: '松弛有度', en: 'QUIET EASE' },
+        { id: 'space', zh: '心有留白', en: 'SPACIOUS' },
+        { id: 'light', zh: '内有微光', en: 'STARLIGHT' },
+        { id: 'flow', zh: '顺势而行', en: 'IN FLOW' },
+        { id: 'still', zh: '沉潜蓄力', en: 'STILL DEPTH' },
+        { id: 'brave', zh: '敢于翻篇', en: 'BOLD RESET' },
+        { id: 'warm', zh: '温润自足', en: 'WARM GRACE' },
+        { id: 'focus', zh: '守住本心', en: 'TRUE NORTH' },
+        { id: 'open', zh: '轻盈舒展', en: 'UNFOLDING' },
+        { id: 'joy', zh: '具体而微的喜悦', en: 'SMALL JOYS' },
+        { id: 'peace', zh: '平安久安', en: 'DEEP PEACE' }
+      ];
+
+      const PERSONAS = [
+        {
+          id: 'socrates',
+          carNum: '01',
+          carNameZh: '清醒思辨车厢',
+          carNameEn: 'CLARITY CAR',
+          seatSuffixZh: '靠窗思考座',
+          seatSuffixEn: 'WINDOW',
+          dayEn: 'MON',
+          dayZh: '周一',
+          nameEn: 'Socrates',
+          nameZh: '苏格拉底',
+          giftZh: '副券纪念画：雅典智慧猫头鹰徽章',
+          giftEn: 'Stub Art: Athena Owl & Olive Seal',
+          coffeeEn: 'NARINO',
+          coffeeZh: '娜玲珑',
+          defaultDestZh: '清醒笃定',
+          defaultDestEn: 'CLEAR AXIS',
+          totemId: '#01',
+          artTitleZh: '《雅典娜的橄榄枝》· 01号车厢纪念贴纸',
+          artTitleEn: 'Athena Owl & Olive · Car 01 Sticker',
+          chord: [220.0, 277.18, 329.63, 415.30],
+          questionZh: '「欢迎登上 01 号清醒思辨车厢。检票前，关于这件烦心事，你觉得最消耗你的是哪一块？」',
+          questionEn: '"Welcome to Car 01. Before boarding, what part of this drains you most?"',
+          choices: [
+            {
+              zh: '还没做就在担心结果不好',
+              en: 'Worrying before even starting',
+              whisperZh: '2027 祝你先迈出第一步，把答案交给行动。',
+              whisperEn: 'In 2027, take one step and let reality answer.'
+            },
+            {
+              zh: '想做的太多，反而乱了阵脚',
+              en: 'Chasing too many things at once',
+              whisperZh: '2027 祝你敢于做减法，只留真正重要的事。',
+              whisperEn: 'Drop three "shoulds" and keep one true axis.'
+            },
+            {
+              zh: '老是用别人的标准衡量自己',
+              en: 'Measuring myself by others’ rules',
+              whisperZh: '2027 祝你把尺子收回来，按自己的节奏走。',
+              whisperEn: 'Reclaim the ruler; travel at your own rhythm.'
+            }
+          ],
+          quoteZh: '你卡住的不是答案，是还没问对问题。',
+          quoteEn: "You're not stuck on the answer—just the question."
+        },
+        {
+          id: 'luyu',
+          carNum: '02',
+          carNameZh: '听水煮茶车厢',
+          carNameEn: 'TEA RITUAL CAR',
+          seatSuffixZh: '靠窗品茗座',
+          seatSuffixEn: 'WINDOW',
+          dayEn: 'TUE',
+          dayZh: '周二',
+          nameEn: 'Lu Yu',
+          nameZh: '陆羽',
+          giftZh: '副券纪念画：青瓷山水茶盏小画',
+          giftEn: 'Stub Art: Celadon Tea & Mist Painting',
+          coffeeEn: 'ZEN TEA MAYU',
+          coffeeZh: '禅茶玛悠',
+          defaultDestZh: '安住当下',
+          defaultDestEn: 'STILL BREW',
+          totemId: '#02',
+          artTitleZh: '《青瓷山水 · 听水煮茶》· 02号车厢纪念贴纸',
+          artTitleEn: 'Celadon Cup & Misty Hills · Car 02 Sticker',
+          chord: [196.0, 246.94, 293.66, 392.0],
+          questionZh: '「欢迎登上 02 号听水煮茶车厢。2027 年，你最想替自己留住一天里的哪 5 分钟？」',
+          questionEn: '"Welcome to Car 02. Which 5 quiet minutes of the day do you want to reclaim in 2027?"',
+          choices: [
+            {
+              zh: '早上醒来喝第一口热饮的时候',
+              en: 'The first warm sip every morning',
+              whisperZh: '2027 愿你每天清晨不慌不忙，先把心安顿好。',
+              whisperEn: 'Give the morning to yourself before the world arrives.'
+            },
+            {
+              zh: '下午工作累了发呆放空的间隙',
+              en: 'A quiet mid-afternoon breather',
+              whisperZh: '2027 愿你允许自己偶尔离席三分钟，不赶路。',
+              whisperEn: 'Allow yourself a gentle intermission without guilt.'
+            },
+            {
+              zh: '晚上放下手机后的独处时光',
+              en: 'Peaceful nights after screens off',
+              whisperZh: '2027 愿你夜深时只听风声与水声，一夜好眠。',
+              whisperEn: 'At night, listen to water and breath, not static.'
+            }
+          ],
+          quoteZh: '世事急湍，能辨出此刻水温刚好，便是安住。',
+          quoteEn: 'Stillness is knowing the water is just warm enough.'
+        },
+        {
+          id: 'vangogh',
+          carNum: '03',
+          carNameZh: '星夜画室车厢',
+          carNameEn: 'STARLIGHT CAR',
+          seatSuffixZh: '靠窗看星光',
+          seatSuffixEn: 'WINDOW',
+          dayEn: 'WED',
+          dayZh: '周三',
+          nameEn: 'Van Gogh',
+          nameZh: '梵高',
+          giftZh: '副券纪念画：梵高彩色星夜小油画',
+          giftEn: 'Stub Art: Starry Night Mini Oil Painting',
+          coffeeEn: 'SAD ANGEL',
+          coffeeZh: '悲伤天使',
+          defaultDestZh: '眼里有光',
+          defaultDestEn: 'STARLIGHT CALM',
+          totemId: '#03',
+          artTitleZh: '《星夜微光》· 03号车厢彩色小油画贴纸',
+          artTitleEn: 'Starry Night Swirl · Car 03 Oil Painting Sticker',
+          chord: [174.61, 220.0, 261.63, 329.63],
+          questionZh: '「欢迎登上 03 号星夜画室车厢。如果给 2027 的窗外风景上色，你想挑哪一抹颜色？」',
+          questionEn: '"Welcome to Car 03. What color will you paint outside your 2027 window?"',
+          choices: [
+            {
+              zh: '沉静的星夜蓝（慢慢沉淀）',
+              en: 'Deep Starry Blue (quiet depth)',
+              whisperZh: '2027 不必急着发光，安静沉淀本身就是力量。',
+              whisperEn: 'No rush to shine; quiet depth is its own light.'
+            },
+            {
+              zh: '热烈的向日葵金（重新热爱）',
+              en: 'Sunflower Gold (warm passion)',
+              whisperZh: '2027 愿你把热爱留给值得的人与事，眼里有光。',
+              whisperEn: 'Save your warmth for things truly worth loving.'
+            },
+            {
+              zh: '干净的画布白（轻装重新开始）',
+              en: 'Fresh Canvas White (new chapter)',
+              whisperZh: '2027 愿你随时有勇气翻开一张干净的新画布。',
+              whisperEn: 'You always have permission to start a clean canvas.'
+            }
+          ],
+          quoteZh: '不必畏惧夜深，微苦之处，星光才最澄澈。',
+          quoteEn: 'Even the bitterest dusk can be painted into starlight.'
+        },
+        {
+          id: 'laozi',
+          carNum: '04',
+          carNameZh: '道法自然车厢',
+          carNameEn: 'DAO EASE CAR',
+          seatSuffixZh: '靠窗静心座',
+          seatSuffixEn: 'WINDOW',
+          dayEn: 'THU',
+          dayZh: '周四',
+          nameEn: 'Laozi',
+          nameZh: '老子',
+          giftZh: '副券纪念画：道家水墨太极图贴纸',
+          giftEn: 'Stub Art: Ink Taiji Yin-Yang Seal',
+          coffeeEn: 'LETHE',
+          coffeeZh: '忘忧',
+          defaultDestZh: '松弛留白',
+          defaultDestEn: 'FERTILE VOID',
+          totemId: '#04',
+          artTitleZh: '《道法自然 · 水墨太极》· 04号车厢纪念贴纸',
+          artTitleEn: 'Ink Taiji · Car 04 Harmony Sticker',
+          chord: [146.83, 220.0, 261.63, 329.63],
+          questionZh: '「欢迎登上 04 号道法自然车厢。开往 2027 的路上，你最想先替自己『卸下』哪一种较劲？」',
+          questionEn: '"Welcome to Car 04. What is one thing you are ready to do LESS of in 2027?"',
+          choices: [
+            {
+              zh: '不再事事向别人解释证明',
+              en: 'Less over-explaining myself',
+              whisperZh: '2027 愿你不争不辩，留出空间让好事自然发生。',
+              whisperEn: 'Explain less; give good things space to unfold.'
+            },
+            {
+              zh: '不再事事紧绷、害怕失控',
+              en: 'Less gripping onto control',
+              whisperZh: '2027 愿你松开一半力气，反而走得更轻松长远。',
+              whisperEn: 'Loosen your grip by half, and travel twice as far.'
+            },
+            {
+              zh: '不再盯着别人的进度焦虑',
+              en: 'Less comparing timelines',
+              whisperZh: '2027 愿你回到自己的时区，万物各有花期。',
+              whisperEn: 'Return to your own timezone; everything blooms in turn.'
+            }
+          ],
+          quoteZh: '浊水静之徐清；松开双手，答案自会浮现。',
+          quoteEn: 'Drop the grip. Let the wave flatten.'
+        },
+        {
+          id: 'kyle',
+          carNum: '05',
+          carNameZh: '精灵咖啡餐车',
+          carNameEn: 'COFFEE ELF DINER',
+          seatSuffixZh: '靠窗闻香座',
+          seatSuffixEn: 'WINDOW',
+          dayEn: 'FRI',
+          dayZh: '周五',
+          nameEn: 'Kyle',
+          nameZh: '凯尔 · 咖啡精灵',
+          giftZh: '副券纪念画：金棕咖啡花开小画',
+          giftEn: 'Stub Art: Golden Coffee Blossom Print',
+          coffeeEn: 'HAMBELA',
+          coffeeZh: '花魁',
+          defaultDestZh: '自在舒展',
+          defaultDestEn: 'OWN COORDINATES',
+          totemId: '#05',
+          artTitleZh: '《花魁初绽 · 金棕咖啡花》· 05号餐车纪念贴纸',
+          artTitleEn: 'Golden Coffee Blossom · Car 05 Sticker',
+          chord: [261.63, 329.63, 392.0, 493.88],
+          questionZh: '「欢迎来到 05 号精灵咖啡餐车！跨年前这杯热咖啡，你想敬自己哪一件小小的事？」',
+          questionEn: '"Welcome to Car 05 Diner! Over the last cup of 2026, what small win deserves a toast?"',
+          choices: [
+            {
+              zh: '再难的日子，我都稳稳走过来了',
+              en: 'I made it through the heavy days',
+              whisperZh: '2027 你不用当超人，平安、舒展、开心就很好。',
+              whisperEn: 'You need not be invincible; unfolding at your own pace is enough.'
+            },
+            {
+              zh: '心里还留着一点热爱和好奇',
+              en: 'I kept my curiosity alive',
+              whisperZh: '2027 跟着那点小小的喜欢走，会有意外惊喜。',
+              whisperEn: 'Follow that small spark; good surprises wait ahead.'
+            },
+            {
+              zh: '今天愿意停下来好好陪陪自己',
+              en: 'I paused to take care of myself today',
+              whisperZh: '2027 记得常给自己倒杯热饮，慢慢来，不着急。',
+              whisperEn: 'Pour yourself a warm cup often—no rush at all.'
+            }
+          ],
+          quoteZh: '不必催促时间——风味自会舒展，你也是。',
+          quoteEn: 'Flavors unfold in time. So do you.'
+        }
+      ];
+
+      // =========================================================
+      // 2. APPLICATION STATE
+      // =========================================================
+      const state = {
+        lang: 'zh',
+        step: 1,
+        passengerName: '',
+        photoDataUrl: null,
+        photoImgObj: null,
+        photoPosY: 20,
+        selectedNoiseIds: ['overthinking'],
+        customNoise: '',
+        selectedDestIds: ['axis'],
+        customDest: '',
+        personaId: 'vangogh',
+        choiceIndex: 0,
+        seatNumber: '07A',
+        ticketTheme: 'paper',
+        audioPlaying: false,
+        peeled: false
+      };
+
+      function assignSeatNumber() {
+        const rows = ['01', '03', '05', '07', '08', '09', '11', '12'];
+        const cols = ['A', 'F']; // Window seats
+        const r = rows[Math.floor(Math.random() * rows.length)];
+        const c = cols[Math.floor(Math.random() * cols.length)];
+        state.seatNumber = r + c;
+      }
+
+      // =========================================================
+      // 3. WEB AUDIO API AMBIENT SOUNDSCAPE
+      // =========================================================
+      let audioCtx = null;
+      let masterGain = null;
+      let ambientTimer = null;
+
+      function initAudio() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = 0.14;
+          masterGain.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      }
+
+      function playWarmNote(freq, duration, delayOffset, peakGain) {
+        if (!audioCtx || !masterGain) return;
+        const now = audioCtx.currentTime + delayOffset;
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(920, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(peakGain || 0.22, now + 0.65);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(masterGain);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.05);
+      }
+
+      function playPersonaChord(isChime) {
+        if (!state.audioPlaying) return;
+        const notes = getPersona().chord;
+        if (isChime) {
+          notes.forEach((f, idx) => playWarmNote(f * 2, 2.8, idx * 0.14, 0.16));
+          return;
+        }
+        playWarmNote(notes[0] * 0.5, 5.2, 0, 0.24);
+        const pickA = notes[Math.floor(Math.random() * notes.length)];
+        const pickB = notes[(Math.floor(Math.random() * notes.length) + 1) % notes.length];
+        playWarmNote(pickA, 4.2, 0.2, 0.16);
+        playWarmNote(pickB * 2, 3.6, 1.35, 0.09);
+      }
+
+      function startAmbient() {
+        initAudio();
+        state.audioPlaying = true;
+        updateAudioUI();
+        playPersonaChord(false);
+        if (ambientTimer) clearInterval(ambientTimer);
+        ambientTimer = setInterval(() => {
+          if (state.audioPlaying) playPersonaChord(false);
+        }, 4200);
+        showToast(I18N[state.lang].toastAudioOn);
+      }
+
+      function stopAmbient() {
+        state.audioPlaying = false;
+        if (ambientTimer) {
+          clearInterval(ambientTimer);
+          ambientTimer = null;
+        }
+        updateAudioUI();
+        showToast(I18N[state.lang].toastAudioOff);
+      }
+
+      function toggleAmbient() {
+        if (state.audioPlaying) stopAmbient();
+        else startAmbient();
+      }
+
+      function updateAudioUI() {
+        const dot = document.getElementById('audioDot');
+        const label = document.getElementById('audioLabel');
+        const resText = document.getElementById('resultBgmText');
+        const dict = I18N[state.lang];
+        if (state.audioPlaying) {
+          dot.className = 'h-1.5 w-1.5 rounded-full bg-[#c49a6c] animate-pulse';
+          label.textContent = dict.audioOnLabel;
+          resText.textContent = dict.pauseBgm;
+        } else {
+          dot.className = 'h-1.5 w-1.5 rounded-full bg-stone-500';
+          label.textContent = dict.audioOffLabel;
+          resText.textContent = dict.playBgm;
+        }
+      }
+
+      // =========================================================
+      // 4. PERSONA ARTWORK RENDERER (5 COLORFUL/INK SOUVENIR PRINTS)
+      // =========================================================
+      function drawPersonaArtwork(ctx, personaId, x, y, w, h) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, y, w, h);
+        ctx.clip();
+        ctx.translate(x, y);
+
+        if (personaId === 'laozi') {
+          const bg = ctx.createLinearGradient(0, 0, w, h);
+          bg.addColorStop(0, '#f3ede0');
+          bg.addColorStop(1, '#e4dac6');
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, w, h);
+
+          ctx.fillStyle = 'rgba(40, 38, 35, 0.06)';
+          ctx.beginPath();
+          ctx.arc(w * 0.2, h * 0.85, w * 0.35, 0, Math.PI * 2);
+          ctx.arc(w * 0.85, h * 0.2, w * 0.28, 0, Math.PI * 2);
+          ctx.fill();
+
+          const cx = w / 2;
+          const cy = h / 2;
+          const r = Math.min(w, h) * 0.36;
+
+          ctx.strokeStyle = '#b38b59';
+          ctx.lineWidth = Math.max(1.5, w * 0.01);
+          ctx.beginPath();
+          ctx.arc(cx, cy, r * 1.16, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.fillStyle = '#faf6ee';
+          ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+          ctx.fillStyle = '#201e1c';
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, -Math.PI / 2, Math.PI / 2);
+          ctx.arc(cx, cy + r / 2, r / 2, Math.PI / 2, -Math.PI / 2, true);
+          ctx.arc(cx, cy - r / 2, r / 2, Math.PI / 2, -Math.PI / 2, false);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#201e1c';
+          ctx.beginPath();
+          ctx.arc(cx, cy - r / 2, r * 0.14, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#faf6ee';
+          ctx.beginPath();
+          ctx.arc(cx, cy + r / 2, r * 0.14, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          ctx.strokeStyle = '#201e1c';
+          ctx.lineWidth = Math.max(1.5, w * 0.01);
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.stroke();
+
+          const sealS = Math.max(12, w * 0.09);
+          ctx.fillStyle = '#a8362a';
+          ctx.fillRect(w * 0.81, h * 0.66, sealS, sealS * 1.35);
+          ctx.fillStyle = '#f5f1e9';
+          ctx.font = `600 ${Math.round(sealS * 0.7)}px "Noto Serif SC", serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('道', w * 0.81 + sealS / 2, h * 0.66 + sealS * 0.68);
+        } else if (personaId === 'vangogh') {
+          const sky = ctx.createLinearGradient(0, 0, w, h);
+          sky.addColorStop(0, '#0f2347');
+          sky.addColorStop(0.55, '#1d447a');
+          sky.addColorStop(1, '#2b638f');
+          ctx.fillStyle = sky;
+          ctx.fillRect(0, 0, w, h);
+
+          const swirls = [
+            { cx: w * 0.36, cy: h * 0.42, r: h * 0.24, col: '#5c9ad2' },
+            { cx: w * 0.58, cy: h * 0.32, r: h * 0.18, col: '#8ac0e6' },
+            { cx: w * 0.48, cy: h * 0.56, r: h * 0.16, col: '#3d7bb3' }
+          ];
+          swirls.forEach((s) => {
+            for (let ring = 0; ring < 3; ring++) {
+              ctx.strokeStyle = ring === 1 ? '#e8d27c' : s.col;
+              ctx.globalAlpha = ring === 1 ? 0.45 : 0.72;
+              ctx.lineWidth = Math.max(2.2, w * 0.018);
+              ctx.setLineDash([w * 0.055, w * 0.025]);
+              ctx.beginPath();
+              ctx.arc(s.cx, s.cy, s.r - ring * (w * 0.032), 0.2 + ring, Math.PI * 1.85 + ring);
+              ctx.stroke();
+            }
+          });
+          ctx.setLineDash([]);
+          ctx.globalAlpha = 1;
+
+          ctx.strokeStyle = '#7bb8e0';
+          ctx.lineWidth = Math.max(3, w * 0.024);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(0, h * 0.55);
+          ctx.bezierCurveTo(w * 0.28, h * 0.36, w * 0.62, h * 0.68, w, h * 0.42);
+          ctx.stroke();
+
+          [
+            { x: w * 0.2, y: h * 0.26, r: w * 0.045, col: '#f7d86a' },
+            { x: w * 0.52, y: h * 0.2, r: w * 0.032, col: '#fff1b3' },
+            { x: w * 0.7, y: h * 0.45, r: w * 0.03, col: '#f4c852' }
+          ].forEach((st) => {
+            const g = ctx.createRadialGradient(st.x, st.y, 1, st.x, st.y, st.r * 2.4);
+            g.addColorStop(0, st.col);
+            g.addColorStop(0.5, 'rgba(247, 216, 106, 0.45)');
+            g.addColorStop(1, 'rgba(247, 216, 106, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(st.x, st.y, st.r * 2.4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#fff9d6';
+            ctx.beginPath();
+            ctx.arc(st.x, st.y, st.r * 0.55, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          const mx = w * 0.83;
+          const my = h * 0.26;
+          const mr = w * 0.08;
+          const mg = ctx.createRadialGradient(mx, my, mr * 0.3, mx, my, mr * 2.2);
+          mg.addColorStop(0, 'rgba(255, 210, 76, 0.75)');
+          mg.addColorStop(1, 'rgba(255, 210, 76, 0)');
+          ctx.fillStyle = mg;
+          ctx.beginPath();
+          ctx.arc(mx, my, mr * 2.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffcf4d';
+          ctx.beginPath();
+          ctx.arc(mx, my, mr, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#1b3f73';
+          ctx.beginPath();
+          ctx.arc(mx - mr * 0.38, my - mr * 0.14, mr * 0.78, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#10243d';
+          ctx.beginPath();
+          ctx.moveTo(0, h);
+          ctx.lineTo(0, h * 0.74);
+          ctx.quadraticCurveTo(w * 0.35, h * 0.64, w * 0.68, h * 0.78);
+          ctx.quadraticCurveTo(w * 0.86, h * 0.84, w, h * 0.72);
+          ctx.lineTo(w, h);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#0c181d';
+          ctx.beginPath();
+          ctx.moveTo(w * 0.1, h);
+          ctx.bezierCurveTo(w * 0.08, h * 0.6, w * 0.14, h * 0.35, w * 0.17, h * 0.28);
+          ctx.bezierCurveTo(w * 0.21, h * 0.42, w * 0.23, h * 0.7, w * 0.22, h);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#ffda6b';
+          [0.44, 0.52, 0.63, 0.74].forEach((rx) => {
+            ctx.fillRect(w * rx, h * 0.84, w * 0.022, h * 0.04);
+          });
+        } else if (personaId === 'luyu') {
+          const bg = ctx.createLinearGradient(0, 0, 0, h);
+          bg.addColorStop(0, '#e3ece6');
+          bg.addColorStop(1, '#c7d9ce');
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, w, h);
+
+          ctx.fillStyle = 'rgba(72, 108, 95, 0.28)';
+          ctx.beginPath();
+          ctx.moveTo(0, h * 0.68);
+          ctx.quadraticCurveTo(w * 0.25, h * 0.34, w * 0.52, h * 0.56);
+          ctx.quadraticCurveTo(w * 0.78, h * 0.32, w, h * 0.62);
+          ctx.lineTo(w, h);
+          ctx.lineTo(0, h);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = 'rgba(46, 78, 67, 0.42)';
+          ctx.beginPath();
+          ctx.moveTo(0, h * 0.78);
+          ctx.quadraticCurveTo(w * 0.35, h * 0.56, w * 0.72, h * 0.72);
+          ctx.quadraticCurveTo(w * 0.9, h * 0.62, w, h * 0.75);
+          ctx.lineTo(w, h);
+          ctx.lineTo(0, h);
+          ctx.closePath();
+          ctx.fill();
+
+          const cx = w * 0.5;
+          const cy = h * 0.66;
+          ctx.fillStyle = '#3c6e60';
+          ctx.beginPath();
+          ctx.moveTo(cx - w * 0.16, cy - h * 0.08);
+          ctx.bezierCurveTo(cx - w * 0.16, cy + h * 0.18, cx - w * 0.08, cy + h * 0.22, cx, cy + h * 0.22);
+          ctx.bezierCurveTo(cx + w * 0.08, cy + h * 0.22, cx + w * 0.16, cy + h * 0.18, cx + w * 0.16, cy - h * 0.08);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#d7b472';
+          ctx.beginPath();
+          ctx.ellipse(cx, cy - h * 0.08, w * 0.16, h * 0.045, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+          ctx.lineWidth = Math.max(1.8, w * 0.012);
+          ctx.lineCap = 'round';
+          [-w * 0.06, 0, w * 0.06].forEach((ox, idx) => {
+            ctx.beginPath();
+            ctx.moveTo(cx + ox, cy - h * 0.16);
+            ctx.bezierCurveTo(cx + ox - 8, cy - h * 0.3, cx + ox + 8, cy - h * 0.42, cx + ox, cy - h * (idx === 1 ? 0.54 : 0.46));
+            ctx.stroke();
+          });
+
+          const sealS = Math.max(12, w * 0.085);
+          ctx.fillStyle = '#a8362a';
+          ctx.fillRect(w * 0.82, h * 0.14, sealS, sealS * 1.3);
+          ctx.fillStyle = '#f5f1e9';
+          ctx.font = `600 ${Math.round(sealS * 0.68)}px "Noto Serif SC", serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('茶', w * 0.82 + sealS / 2, h * 0.14 + sealS * 0.66);
+        } else if (personaId === 'socrates') {
+          const bg = ctx.createLinearGradient(0, 0, w, h);
+          bg.addColorStop(0, '#1e324a');
+          bg.addColorStop(1, '#132133');
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, w, h);
+
+          ctx.strokeStyle = '#d6b273';
+          ctx.lineWidth = Math.max(1.5, w * 0.01);
+          ctx.strokeRect(w * 0.06, h * 0.08, w * 0.88, h * 0.84);
+
+          const cx = w / 2;
+          const cy = h * 0.52;
+          ctx.strokeStyle = '#f2e4c6';
+          ctx.fillStyle = 'rgba(214, 178, 115, 0.18)';
+          ctx.lineWidth = Math.max(2, w * 0.014);
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + h * 0.04, w * 0.13, h * 0.24, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#f2e4c6';
+          ctx.beginPath();
+          ctx.arc(cx - w * 0.048, cy - h * 0.05, w * 0.036, 0, Math.PI * 2);
+          ctx.arc(cx + w * 0.048, cy - h * 0.05, w * 0.036, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#18283c';
+          ctx.beginPath();
+          ctx.arc(cx - w * 0.048, cy - h * 0.05, w * 0.015, 0, Math.PI * 2);
+          ctx.arc(cx + w * 0.048, cy - h * 0.05, w * 0.015, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#d6b273';
+          ctx.beginPath();
+          ctx.moveTo(cx, cy - h * 0.02);
+          ctx.lineTo(cx - w * 0.02, cy + h * 0.03);
+          ctx.lineTo(cx + w * 0.02, cy + h * 0.03);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = '#d6b273';
+          ctx.lineWidth = Math.max(1.8, w * 0.012);
+          ctx.beginPath();
+          ctx.arc(cx, cy, h * 0.38, Math.PI * 0.65, Math.PI * 1.35);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(cx, cy, h * 0.38, -Math.PI * 0.35, Math.PI * 0.35);
+          ctx.stroke();
+        } else {
+          const bg = ctx.createRadialGradient(w * 0.5, h * 0.5, 10, w * 0.5, h * 0.5, w * 0.7);
+          bg.addColorStop(0, '#5a3b24');
+          bg.addColorStop(1, '#26180f');
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, w, h);
+
+          const cx = w / 2;
+          const cy = h / 2;
+          const r = Math.min(w, h) * 0.36;
+
+          ctx.strokeStyle = 'rgba(222, 180, 122, 0.38)';
+          ctx.lineWidth = Math.max(1.5, w * 0.01);
+          ctx.beginPath();
+          ctx.arc(cx, cy, r * 1.15, 0, Math.PI * 2);
+          ctx.stroke();
+
+          for (let i = 0; i < 5; i++) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate((i * Math.PI * 2) / 5);
+            ctx.fillStyle = 'rgba(246, 224, 186, 0.9)';
+            ctx.strokeStyle = '#c49a6c';
+            ctx.lineWidth = Math.max(1.4, w * 0.009);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.bezierCurveTo(-r * 0.28, -r * 0.45, -r * 0.18, -r * 0.85, 0, -r);
+            ctx.bezierCurveTo(r * 0.18, -r * 0.85, r * 0.28, -r * 0.45, 0, 0);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(0.45);
+          ctx.fillStyle = '#3b2415';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r * 0.22, r * 0.3, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#f5e1be';
+          ctx.lineWidth = Math.max(1.8, w * 0.012);
+          ctx.beginPath();
+          ctx.moveTo(0, -r * 0.22);
+          ctx.bezierCurveTo(r * 0.07, -r * 0.06, -r * 0.07, r * 0.06, 0, r * 0.22);
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      // =========================================================
+      // 5. HELPERS & MINI QR
+      // =========================================================
+      function getPersona() {
+        return PERSONAS.find((p) => p.id === state.personaId) || PERSONAS[0];
+      }
+
+      function getPassengerDisplayName() {
+        const raw = state.passengerName.trim();
+        if (raw) return raw;
+        return state.lang === 'zh' ? '2027 旅人' : '2027 TRAVELER';
+      }
+
+      function getResolvedNoiseDisplay() {
+        const parts = state.selectedNoiseIds
+          .map((id) => NOISE_PRESETS.find((n) => n.id === id))
+          .filter(Boolean)
+          .map((item) => (state.lang === 'zh' ? item.zh : item.en));
+        const custom = state.customNoise.trim();
+        if (custom) parts.push(custom);
+        if (!parts.length) {
+          const fallback = NOISE_PRESETS[0];
+          return state.lang === 'zh' ? fallback.zh : fallback.en;
+        }
+        return parts.join(' · ');
+      }
+
+      function getResolvedDestDisplay() {
+        const parts = state.selectedDestIds
+          .map((id) => DEST_PRESETS.find((d) => d.id === id))
+          .filter(Boolean)
+          .map((item) => (state.lang === 'zh' ? item.zh : item.en));
+        const custom = state.customDest.trim();
+        if (custom) parts.push(custom);
+        if (!parts.length) {
+          const p = getPersona();
+          return state.lang === 'zh' ? p.defaultDestZh : p.defaultDestEn;
+        }
+        return parts.join(' · ');
+      }
+
+      function drawMiniQr(canvas, darkColor, lightColor, seedStr) {
+        const ctx = canvas.getContext('2d');
+        const size = canvas.width;
+        const cells = 15;
+        const cell = size / cells;
+        ctx.fillStyle = lightColor;
+        ctx.fillRect(0, 0, size, size);
+        ctx.fillStyle = darkColor;
+
+        let hash = 0;
+        for (let i = 0; i < seedStr.length; i++) {
+          hash = ((hash << 5) - hash + seedStr.charCodeAt(i)) | 0;
+        }
+
+        function drawFinder(ox, oy) {
+          for (let y = 0; y < 5; y++) {
+            for (let x = 0; x < 5; x++) {
+              if (x === 0 || y === 0 || x === 4 || y === 4 || (x === 2 && y === 2)) {
+                ctx.fillRect((ox + x) * cell, (oy + y) * cell, Math.ceil(cell), Math.ceil(cell));
+              }
+            }
+          }
+        }
+        drawFinder(0, 0);
+        drawFinder(cells - 5, 0);
+        drawFinder(0, cells - 5);
+
+        for (let y = 0; y < cells; y++) {
+          for (let x = 0; x < cells; x++) {
+            if ((x < 6 && y < 6) || (x >= cells - 6 && y < 6) || (x < 6 && y >= cells - 6)) continue;
+            hash = (hash * 1664525 + 1013904223) | 0;
+            if ((hash >>> 24) % 2 === 0) {
+              ctx.fillRect(x * cell, y * cell, Math.ceil(cell), Math.ceil(cell));
+            }
+          }
+        }
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('opacity-0', 'translate-y-4');
+        el.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => {
+          el.classList.add('opacity-0', 'translate-y-4');
+          el.classList.remove('opacity-100', 'translate-y-0');
+        }, 2600);
+      }
+
+      // =========================================================
+      // 6. UI RENDERERS
+      // =========================================================
+      function applyTranslations() {
+        const dict = I18N[state.lang];
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (dict[key]) el.textContent = dict[key];
+        });
+        document.getElementById('passengerNameInput').placeholder = dict.namePlaceholder;
+        document.getElementById('customNoiseInput').placeholder = dict.noisePlaceholder;
+        document.getElementById('customDestInput').placeholder = dict.destPlaceholder;
+        document.getElementById('photoUploadText').textContent = state.photoDataUrl ? dict.changePhotoBtn : dict.uploadPhotoBtn;
+        renderStep1Chips();
+        renderPersonaGrid();
+        renderPersonaPrompt();
+        if (state.step === 4) renderStub();
+        updateAudioUI();
+      }
+
+      function setStep(nextStep) {
+        state.step = nextStep;
+        [1, 2, 3, 4].forEach((s) => {
+          const sec = document.getElementById('step' + s);
+          if (s === nextStep) sec.classList.remove('hidden');
+          else sec.classList.add('hidden');
+
+          const badge = document.querySelector(`[data-step-badge="${s}"]`);
+          if (badge) {
+            if (s === nextStep) {
+              badge.className = 'rounded-full px-2.5 py-0.5 text-amber-200 bg-amber-900/30 border border-amber-700/40';
+            } else if (s < nextStep) {
+              badge.className = 'rounded-full px-2.5 py-0.5 text-[#c49a6c]';
+            } else {
+              badge.className = 'rounded-full px-2.5 py-0.5 text-stone-600';
+            }
+          }
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function renderStep1Chips() {
+        const noiseWrap = document.getElementById('noiseChips');
+        noiseWrap.innerHTML = '';
+        NOISE_PRESETS.forEach((item) => {
+          const active = state.selectedNoiseIds.includes(item.id);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = active
+            ? 'rounded-full border border-[#c49a6c] bg-[#c49a6c]/20 px-3 py-1.5 text-xs font-medium text-amber-100 transition'
+            : 'rounded-full border border-stone-700/80 bg-stone-900/60 px-3 py-1.5 text-xs text-stone-300 transition hover:border-stone-500';
+          btn.textContent = state.lang === 'zh' ? item.zh : item.en;
+          btn.addEventListener('click', () => {
+            const idx = state.selectedNoiseIds.indexOf(item.id);
+            if (idx >= 0) {
+              state.selectedNoiseIds.splice(idx, 1);
+            } else if (state.selectedNoiseIds.length < 3) {
+              state.selectedNoiseIds.push(item.id);
+            } else {
+              showToast(state.lang === 'zh' ? '安检滤除最多选 3 项，轻装上车更自在' : 'Select up to 3 items to filter');
+              return;
+            }
+            renderStep1Chips();
+          });
+          noiseWrap.appendChild(btn);
+        });
+
+        const destWrap = document.getElementById('destChips');
+        destWrap.innerHTML = '';
+        DEST_PRESETS.forEach((item) => {
+          const active = state.selectedDestIds.includes(item.id);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = active
+            ? 'rounded-full border border-[#c49a6c] bg-[#c49a6c]/20 px-3 py-1.5 text-xs font-medium text-amber-100 transition'
+            : 'rounded-full border border-stone-800 bg-stone-900/40 px-3 py-1.5 text-xs text-stone-400 transition hover:border-stone-600 hover:text-stone-200';
+          btn.textContent = state.lang === 'zh' ? item.zh : item.en;
+          btn.addEventListener('click', () => {
+            const idx = state.selectedDestIds.indexOf(item.id);
+            if (idx >= 0) {
+              state.selectedDestIds.splice(idx, 1);
+            } else if (state.selectedDestIds.length < 3) {
+              state.selectedDestIds.push(item.id);
+            } else {
+              showToast(state.lang === 'zh' ? '带去 2027 的心境最多选 3 项，留白才有力' : 'Select up to 3 states to carry forward');
+              return;
+            }
+            renderStep1Chips();
+          });
+          destWrap.appendChild(btn);
+        });
+      }
+
+      function renderPersonaGrid() {
+        const grid = document.getElementById('personaGrid');
+        grid.innerHTML = '';
+        PERSONAS.forEach((p) => {
+          const isSelected = p.id === state.personaId;
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = `persona-card flex flex-col items-start rounded-xl border p-3.5 text-left ${
+            isSelected ? 'active' : 'border-stone-800 bg-[#1b1714]/80'
+          }`;
+          card.innerHTML = `
+            <div class="flex w-full items-center justify-between">
+              <span class="font-mono-tech text-[10px] tracking-[0.12em] text-[#c49a6c]">${state.lang === 'zh' ? p.carNum + '号车厢' : 'CAR ' + p.carNum}</span>
+              <span class="font-mono-tech text-[10px] text-stone-500">${state.lang === 'zh' ? p.dayZh : p.dayEn}</span>
+            </div>
+            <div class="mt-2 font-serif-editorial text-base font-semibold text-stone-100">${state.lang === 'zh' ? p.nameZh : p.nameEn}</div>
+            <div class="mt-0.5 text-[11px] text-stone-400">${state.lang === 'zh' ? p.carNameZh : p.carNameEn}</div>
+            <div class="mt-3 w-full border-t border-stone-800/80 pt-2 text-[10.5px] text-amber-200/80 truncate">
+              ${state.lang === 'zh' ? p.coffeeZh + ' · ' + p.coffeeEn : p.coffeeEn}
+            </div>
+          `;
+          card.addEventListener('click', () => {
+            state.personaId = p.id;
+            state.choiceIndex = 0;
+            assignSeatNumber();
+            renderPersonaGrid();
+            renderPersonaPrompt();
+            if (state.audioPlaying) playPersonaChord(false);
+          });
+          grid.appendChild(card);
+        });
+      }
+
+      function renderPersonaPrompt() {
+        const p = getPersona();
+        document.getElementById('promptCarBadge').textContent = state.lang === 'zh' ? `${p.carNum}车 · ${p.carNameZh}` : `CAR ${p.carNum} · ${p.carNameEn}`;
+        document.getElementById('promptPersonaName').textContent = state.lang === 'zh' ? `${p.nameZh}（${p.nameEn}）` : p.nameEn;
+        document.getElementById('promptGiftBadge').textContent = state.lang === 'zh' ? p.giftZh : p.giftEn;
+        document.getElementById('promptQuestion').textContent = state.lang === 'zh' ? p.questionZh : p.questionEn;
+
+        const chipsWrap = document.getElementById('promptAnswerChips');
+        chipsWrap.innerHTML = '';
+        p.choices.forEach((c, idx) => {
+          const active = state.choiceIndex === idx;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = active
+            ? 'rounded-xl border border-[#c49a6c] bg-[#c49a6c]/15 px-3.5 py-3 text-left text-xs leading-relaxed text-amber-100 transition'
+            : 'rounded-xl border border-stone-800 bg-stone-950/50 px-3.5 py-3 text-left text-xs leading-relaxed text-stone-300 transition hover:border-stone-600';
+          btn.textContent = state.lang === 'zh' ? c.zh : c.en;
+          btn.addEventListener('click', () => {
+            state.choiceIndex = idx;
+            renderPersonaPrompt();
+          });
+          chipsWrap.appendChild(btn);
+        });
+      }
+
+      // =========================================================
+      // 7. STEP 3 SECURITY GATE FILTER ANIMATION
+      // =========================================================
+      let animFrameId = null;
+
+      function runCalibrationAnimation() {
+        setStep(3);
+        const name = getPassengerDisplayName();
+        const p = getPersona();
+        document.getElementById('calibratingStatus').textContent =
+          state.lang === 'zh'
+            ? `正在通过 2026 检票安检门，为「${name}」滤除烦心事并签发 ${p.carNum} 号车厢车票...`
+            : `Passing Gate 2026 for ${name} — filtering noise and issuing Car ${p.carNum} ticket...`;
+
+        const canvas = document.getElementById('filterCanvas');
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = Math.max(320, rect.width) * dpr;
+        canvas.height = 176 * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        const w = canvas.width / dpr;
+        const h = canvas.height / dpr;
+        const midY = h / 2;
+        const midX = w / 2;
+
+        const fromText = getResolvedNoiseDisplay();
+        const toText = getResolvedDestDisplay();
+        document.getElementById('animFromLabel').textContent = state.lang === 'zh' ? `安检滤除：${fromText}` : `FILTER: ${fromText}`;
+        document.getElementById('animToLabel').textContent = state.lang === 'zh' ? `开往 2027：${toText}` : `TO 2027: ${toText}`;
+
+        const startTime = performance.now();
+        const duration = 2200;
+
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+
+        function drawFrame(now) {
+          const elapsed = now - startTime;
+          const progress = Math.min(1, elapsed / duration);
+          document.getElementById('animPercent').textContent = `${Math.round(progress * 100)}%`;
+
+          ctx.clearRect(0, 0, w, h);
+
+          ctx.strokeStyle = 'rgba(196, 154, 108, 0.16)';
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(16, midY);
+          ctx.lineTo(w - 16, midY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.strokeStyle = 'rgba(240, 232, 220, 0.55)';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          for (let x = 16; x <= midX - 24; x += 4) {
+            const t = (x * 0.18) - (elapsed * 0.012);
+            const env = Math.sin(((x - 16) / (midX - 40)) * Math.PI);
+            const jitter = (Math.sin(t * 2.7) * 18 + Math.cos(t * 5.9) * 12) * env;
+            if (x === 16) ctx.moveTo(x, midY + jitter);
+            else ctx.lineTo(x, midY + jitter);
+          }
+          ctx.stroke();
+
+          const rightEnd = midX + 24 + (w - 16 - (midX + 24)) * progress;
+          ctx.strokeStyle = '#c49a6c';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          for (let x = midX + 24; x <= rightEnd; x += 3) {
+            const phase = ((x - (midX + 24)) * 0.065) - (elapsed * 0.005);
+            const y = midY + Math.sin(phase) * 16;
+            if (x === midX + 24) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+
+          ctx.save();
+          ctx.translate(midX, midY);
+          ctx.beginPath();
+          ctx.arc(0, 0, 22 + Math.sin(elapsed * 0.01) * 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(196, 154, 108, ${0.12 + progress * 0.16})`;
+          ctx.fill();
+          ctx.rotate(0.48);
+          ctx.fillStyle = '#c49a6c';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 11, 15, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#120f0d';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(0, -11);
+          ctx.bezierCurveTo(3.5, -4, -3.5, 4, 0, 11);
+          ctx.stroke();
+          ctx.restore();
+
+          if (progress < 1) {
+            animFrameId = requestAnimationFrame(drawFrame);
+          } else {
+            if (state.audioPlaying) playPersonaChord(true);
+            setTimeout(() => {
+              renderStub();
+              setStep(4);
+            }, 240);
+          }
+        }
+        animFrameId = requestAnimationFrame(drawFrame);
+      }
+
+      // =========================================================
+      // 8. STEP 4 TRAIN TICKET RENDERING
+      // =========================================================
+      function renderStub() {
+        const p = getPersona();
+        const choice = p.choices[state.choiceIndex] || p.choices[0];
+        const name = getPassengerDisplayName();
+        const fromText = getResolvedNoiseDisplay();
+        const toText = getResolvedDestDisplay();
+        const isObsidian = state.ticketTheme === 'obsidian';
+
+        const card = document.getElementById('ticketCard');
+        card.className = `${isObsidian ? 'ticket-obsidian' : 'ticket-paper'} w-full max-w-[396px] rounded-sm transition-all duration-300`;
+        card.style.setProperty('--bean-seam', isObsidian ? '#1b1917' : '#f5f1e9');
+
+        document.getElementById('stubTrainNo').textContent =
+          state.lang === 'zh' ? `CS-2027 · ${p.carNum}号车厢` : `CS-2027 · CAR ${p.carNum}`;
+        document.getElementById('stubPassengerName').textContent = name;
+        document.getElementById('stubSeatText').textContent =
+          state.lang === 'zh' ? `${p.carNum}车 ${state.seatNumber} · ${p.seatSuffixZh}` : `C${p.carNum} · ${state.seatNumber} (${p.seatSuffixEn})`;
+        document.getElementById('stubFareText').textContent =
+          state.lang === 'zh' ? '￥0（已用1件烦心事抵扣）' : '$0 · 1 WORRY DROPPED';
+
+        const photoWrap = document.getElementById('stubPhotoWrap');
+        const photoImg = document.getElementById('stubPhotoImg');
+        const photoPosControl = document.getElementById('photoPosControl');
+        if (state.photoDataUrl) {
+          photoImg.src = state.photoDataUrl;
+          photoImg.style.objectPosition = `50% ${state.photoPosY}%`;
+          photoWrap.classList.remove('hidden');
+          photoPosControl.classList.remove('hidden');
+          document.getElementById('photoPosSlider').value = String(state.photoPosY);
+          document.getElementById('photoPosValue').textContent = `${state.photoPosY}%`;
+        } else {
+          photoWrap.classList.add('hidden');
+          photoPosControl.classList.add('hidden');
+        }
+
+        document.getElementById('stubFilteredText').textContent = fromText;
+        document.getElementById('stubCarryText').textContent = toText;
+        document.getElementById('stubWaveCaption').textContent =
+          state.lang === 'zh' ? '安检滤波通过 · 轻装登车' : 'GATE FILTER PASSED · BOARDING 2027';
+
+        if (state.lang === 'zh') {
+          document.getElementById('stubQuoteMain').textContent = `「${p.quoteZh}」`;
+          document.getElementById('stubQuoteSub').textContent = p.quoteEn;
+          document.getElementById('stubWhisper').textContent = choice.whisperZh;
+          document.getElementById('stubCarLine').textContent = `${p.carNum}车 ${p.carNameZh} · ${p.nameZh}`;
+          document.getElementById('stubFlavorLine').textContent = `专属挂耳：${p.coffeeZh} · ${p.coffeeEn}`;
+          document.getElementById('stubFlavorNote').textContent = '实体挂耳礼盒筹备中 · 凭此电子票根享首批特惠';
+          document.getElementById('stubQrCaption').textContent = '扫码领同款车票';
+          document.getElementById('stubArtHeader').textContent = `副券 · ${p.carNum}号车厢限定纪念贴纸`;
+          document.getElementById('stubArtTitle').textContent = p.artTitleZh;
+        } else {
+          document.getElementById('stubQuoteMain').textContent = `"${p.quoteEn}"`;
+          document.getElementById('stubQuoteSub').textContent = p.quoteZh;
+          document.getElementById('stubWhisper').textContent = choice.whisperEn;
+          document.getElementById('stubCarLine').textContent = `CAR ${p.carNum} ${p.carNameEn} · ${p.nameEn.toUpperCase()}`;
+          document.getElementById('stubFlavorLine').textContent = `EXCLUSIVE DRIP: ${p.coffeeEn} · ${p.coffeeZh}`;
+          document.getElementById('stubFlavorNote').textContent = 'Physical drip box coming soon · Early-bird perk with stub';
+          document.getElementById('stubQrCaption').textContent = 'SCAN TO BOARD';
+          document.getElementById('stubArtHeader').textContent = `DETACHABLE STUB · CAR ${p.carNum} ART STICKER`;
+          document.getElementById('stubArtTitle').textContent = p.artTitleEn;
+        }
+
+        const artCanvas = document.getElementById('personaArtCanvas');
+        const artCtx = artCanvas.getContext('2d');
+        artCtx.clearRect(0, 0, artCanvas.width, artCanvas.height);
+        drawPersonaArtwork(artCtx, p.id, 0, 0, artCanvas.width, artCanvas.height);
+
+        const qrCanvas = document.getElementById('miniQrCanvas');
+        drawMiniQr(
+          qrCanvas,
+          isObsidian ? '#f0ebe1' : '#1e1c1a',
+          isObsidian ? '#1b1917' : '#f5f1e9',
+          `CS-2027-${p.carNum}-${state.seatNumber}-${name}`
+        );
+
+        document.getElementById('resultHeading').textContent =
+          state.lang === 'zh'
+            ? `${name}，欢迎登上 ${p.carNum} 号${p.carNameZh}`
+            : `${name}, welcome aboard Car ${p.carNum}`;
+        document.getElementById('resultSubtext').textContent =
+          state.lang === 'zh'
+            ? `已为你锁定 ${p.carNum}车 ${state.seatNumber} 靠窗座，并在安检口滤除了「${fromText}」。底部附赠 ${p.nameZh} 的车厢限定纪念画贴纸，点击下方即可保存高清车票。`
+            : `Seat ${state.seatNumber} in Car ${p.carNum} is confirmed, with "${fromText}" filtered at the gate. Save your HD PNG ticket below.`;
+
+        const paperBtn = document.getElementById('themePaperBtn');
+        const obsBtn = document.getElementById('themeObsidianBtn');
+        if (!isObsidian) {
+          paperBtn.className = 'rounded-lg border border-[#c49a6c] bg-[#c49a6c]/15 px-3 py-2 text-xs text-amber-100 transition';
+          obsBtn.className = 'rounded-lg border border-stone-700 bg-stone-900/70 px-3 py-2 text-xs text-stone-300 transition hover:border-stone-500';
+        } else {
+          obsBtn.className = 'rounded-lg border border-[#c49a6c] bg-[#c49a6c]/15 px-3 py-2 text-xs text-amber-100 transition';
+          paperBtn.className = 'rounded-lg border border-stone-700 bg-stone-900/70 px-3 py-2 text-xs text-stone-300 transition hover:border-stone-500';
+        }
+      }
+
+      // =========================================================
+      // 9. HIGH-RES 1080x1740 PNG TRAIN TICKET EXPORTER
+      // =========================================================
+      function drawCoverImage(ctx, img, x, y, w, h, radius, posYPercent) {
+        const pyRatio = Math.max(0, Math.min(1, (typeof posYPercent === 'number' ? posYPercent : 20) / 100));
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, radius);
+        ctx.clip();
+        const imgRatio = img.width / img.height;
+        const boxRatio = w / h;
+        let dw, dh, dx, dy;
+        if (imgRatio > boxRatio) {
+          dh = h;
+          dw = h * imgRatio;
+          dx = x - (dw - w) / 2;
+          dy = y;
+        } else {
+          dw = w;
+          dh = w / imgRatio;
+          dx = x;
+          dy = y - (dh - h) * pyRatio;
+        }
+        ctx.drawImage(img, dx, dy, dw, dh);
+        ctx.restore();
+      }
+
+      function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+        const chars = text.split('');
+        let line = '';
+        let curY = y;
+        for (let i = 0; i < chars.length; i++) {
+          const testLine = line + chars[i];
+          if (ctx.measureText(testLine).width > maxWidth && i > 0) {
+            ctx.fillText(line, x, curY);
+            line = chars[i];
+            curY += lineHeight;
+          } else {
+            line = testLine;
+          }
+        }
+        ctx.fillText(line, x, curY);
+        return curY;
+      }
+
+      function exportStubPng() {
+        const p = getPersona();
+        const choice = p.choices[state.choiceIndex] || p.choices[0];
+        const name = getPassengerDisplayName();
+        const fromText = getResolvedNoiseDisplay();
+        const toText = getResolvedDestDisplay();
+        const isObsidian = state.ticketTheme === 'obsidian';
+
+        const W = 1080;
+        const H = 1740;
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        // Studio backdrop
+        const bgGrad = ctx.createRadialGradient(W * 0.25, H * 0.1, 80, W * 0.5, H * 0.5, H * 0.9);
+        bgGrad.addColorStop(0, '#2a221b');
+        bgGrad.addColorStop(1, '#14110e');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        const tx = 96;
+        const ty = 90;
+        const tw = W - 192;
+        const th = H - 180;
+        const tearY = ty + th * 0.70;
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.65)';
+        ctx.shadowBlur = 55;
+        ctx.shadowOffsetY = 26;
+        ctx.fillStyle = isObsidian ? '#1b1917' : '#f5f1e9';
+        ctx.fillRect(tx, ty, tw, th);
+        ctx.restore();
+
+        ctx.fillStyle = isObsidian ? 'rgba(255,255,255,0.03)' : 'rgba(30,28,26,0.03)';
+        for (let gy = ty + 8; gy < ty + th; gy += 18) {
+          for (let gx = tx + 8; gx < tx + tw; gx += 18) {
+            ctx.fillRect(gx, gy, 1.5, 1.5);
+          }
+        }
+
+        const ink = isObsidian ? '#f0ebe1' : '#1e1c1a';
+        const muted = isObsidian ? 'rgba(240,235,225,0.64)' : 'rgba(30,28,26,0.64)';
+        const rule = isObsidian ? 'rgba(240,235,225,0.22)' : 'rgba(30,28,26,0.22)';
+        const pad = 68;
+        const midX = tx + tw / 2;
+
+        // Top dashed train bar
+        ctx.strokeStyle = rule;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.moveTo(tx + pad, ty + 58);
+        ctx.lineTo(tx + tw - pad, ty + 58);
+        ctx.moveTo(tx + pad, ty + 108);
+        ctx.lineTo(tx + tw - pad, ty + 108);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = muted;
+        ctx.font = '500 22px "JetBrains Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText('CHRONOS EXPRESS', tx + pad, ty + 90);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = ink;
+        ctx.font = '600 22px "JetBrains Mono", "PingFang SC", sans-serif';
+        ctx.fillText(state.lang === 'zh' ? `CS-2027 · ${p.carNum}号车厢` : `CS-2027 · CAR ${p.carNum}`, tx + tw - pad, ty + 90);
+
+        // Big Station Route
+        ctx.fillStyle = muted;
+        ctx.font = '500 18px "JetBrains Mono", "PingFang SC", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(state.lang === 'zh' ? '发站 DEPARTURE' : 'DEPARTURE', tx + pad, ty + 150);
+        ctx.textAlign = 'right';
+        ctx.fillText(state.lang === 'zh' ? '到站 ARRIVAL' : 'ARRIVAL', tx + tw - pad, ty + 150);
+
+        ctx.fillStyle = ink;
+        ctx.font = '700 68px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(state.lang === 'zh' ? '2026 站' : '2026 STN', tx + pad, ty + 224);
+        ctx.textAlign = 'right';
+        ctx.fillText(state.lang === 'zh' ? '2027 站' : '2027 STN', tx + tw - pad, ty + 224);
+
+        ctx.fillStyle = muted;
+        ctx.textAlign = 'center';
+        ctx.font = '500 20px "JetBrains Mono", monospace';
+        ctx.fillText('CS-2027', midX, ty + 180);
+        ctx.font = '600 32px "JetBrains Mono", monospace';
+        ctx.fillText('──▶', midX, ty + 214);
+        ctx.font = '400 17px "JetBrains Mono", monospace';
+        ctx.fillText('23:59 DEP', midX, ty + 240);
+
+        // Passenger & Seat Grid
+        const gridTop = ty + 266;
+        const gridBot = ty + 412;
+        ctx.strokeStyle = rule;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(tx + pad, gridTop);
+        ctx.lineTo(tx + tw - pad, gridTop);
+        ctx.moveTo(tx + pad, gridBot);
+        ctx.lineTo(tx + tw - pad, gridBot);
+        ctx.stroke();
+
+        const col2X = tx + pad + (state.photoImgObj ? 280 : 380);
+        ctx.textAlign = 'left';
+
+        ctx.fillStyle = muted;
+        ctx.font = '500 18px "PingFang SC", "JetBrains Mono", sans-serif';
+        ctx.fillText(state.lang === 'zh' ? '乘车人' : 'PASSENGER', tx + pad, gridTop + 32);
+        ctx.fillText(state.lang === 'zh' ? '车厢座位' : 'CAR / SEAT', col2X, gridTop + 32);
+
+        ctx.fillStyle = ink;
+        ctx.font = '600 28px "Noto Serif SC", Georgia, serif';
+        ctx.fillText(name, tx + pad, gridTop + 68);
+        ctx.font = '600 24px "JetBrains Mono", "PingFang SC", sans-serif';
+        ctx.fillText(state.lang === 'zh' ? `${p.carNum}车 ${state.seatNumber} · ${p.seatSuffixZh}` : `C${p.carNum} ${state.seatNumber} (${p.seatSuffixEn})`, col2X, gridTop + 66);
+
+        ctx.fillStyle = muted;
+        ctx.font = '500 18px "PingFang SC", "JetBrains Mono", sans-serif';
+        ctx.fillText(state.lang === 'zh' ? '发车时间' : 'DEPARTS', tx + pad, gridTop + 104);
+        ctx.fillText(state.lang === 'zh' ? '票价' : 'FARE', col2X, gridTop + 104);
+
+        ctx.fillStyle = ink;
+        ctx.font = '500 21px "JetBrains Mono", monospace';
+        ctx.fillText('2026.12.31 23:59', tx + pad, gridTop + 134);
+        ctx.font = '500 21px "PingFang SC", "JetBrains Mono", sans-serif';
+        ctx.fillText(state.lang === 'zh' ? '￥0（已用1件烦心事抵扣）' : '$0 · 1 WORRY DROPPED', col2X, gridTop + 134);
+
+        if (state.photoImgObj) {
+          const pSize = 114;
+          const px = tx + tw - pad - pSize;
+          const py = gridTop + 16;
+          ctx.fillStyle = isObsidian ? '#2c2824' : '#ffffff';
+          ctx.strokeStyle = rule;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(px - 6, py - 6, pSize + 12, pSize + 12, 10);
+          ctx.fill();
+          ctx.stroke();
+          drawCoverImage(ctx, state.photoImgObj, px, py, pSize, pSize, 6, state.photoPosY);
+        }
+
+        // Security Filter Box: 安检已滤除 | 轻装带去 2027
+        const boxY = gridBot + 24;
+        const boxH = 88;
+        ctx.fillStyle = isObsidian ? 'rgba(255,255,255,0.04)' : 'rgba(30,28,26,0.035)';
+        ctx.strokeStyle = rule;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(tx + pad, boxY, tw - pad * 2, boxH, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(midX, boxY + 14);
+        ctx.lineTo(midX, boxY + boxH - 14);
+        ctx.stroke();
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = muted;
+        ctx.font = '500 18px "PingFang SC", "JetBrains Mono", sans-serif';
+        ctx.fillText(state.lang === 'zh' ? '安检已滤除' : 'FILTERED AT GATE', tx + pad + 22, boxY + 32);
+        ctx.fillText(state.lang === 'zh' ? '轻装带去 2027' : 'CARRYING TO 2027', midX + 22, boxY + 32);
+
+        ctx.fillStyle = muted;
+        const filterFontSize = fromText.length > 10 ? 18 : 22;
+        ctx.font = `500 ${filterFontSize}px "PingFang SC", "JetBrains Mono", sans-serif`;
+        ctx.fillText(fromText, tx + pad + 22, boxY + 66, tw / 2 - pad - 44);
+        const strikeW = Math.min(ctx.measureText(fromText).width, tw / 2 - pad - 44);
+        ctx.strokeStyle = muted;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(tx + pad + 22, boxY + 59);
+        ctx.lineTo(tx + pad + 22 + strikeW, boxY + 59);
+        ctx.stroke();
+
+        ctx.fillStyle = ink;
+        const carryFontSize = toText.length > 10 ? 18 : 22;
+        ctx.font = `600 ${carryFontSize}px "PingFang SC", "JetBrains Mono", sans-serif`;
+        ctx.fillText(toText, midX + 22, boxY + 66, tw / 2 - pad - 44);
+
+        // Waveform graphic
+        const wfY = boxY + boxH + 84;
+        const wfLeft = tx + pad + 10;
+        const wfRight = tx + tw - pad - 10;
+
+        ctx.strokeStyle = rule;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(wfLeft, wfY);
+        ctx.lineTo(wfRight, wfY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const noisePts = [
+          [0, 0], [18, 0], [32, -22], [48, 28], [65, -44], [82, 50], [100, -20],
+          [116, 18], [136, -56], [156, 54], [176, -26], [196, 30], [216, -15],
+          [236, 22], [254, -18], [272, 10], [290, 0], [312, 0]
+        ];
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 3.6;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        noisePts.forEach(([dx, dy], idx) => {
+          const px = wfLeft + dx * 0.96;
+          if (idx === 0) ctx.moveTo(px, wfY + dy);
+          else ctx.lineTo(px, wfY + dy);
+        });
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(midX, wfY);
+        ctx.rotate(0.48);
+        ctx.fillStyle = ink;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 22, 31, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = isObsidian ? '#1b1917' : '#f5f1e9';
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.moveTo(0, -22);
+        ctx.bezierCurveTo(6.5, -7, -6.5, 7, 0, 22);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 3.6;
+        ctx.beginPath();
+        for (let x = midX + 50; x <= wfRight; x += 4) {
+          const phase = (x - (midX + 50)) * 0.044;
+          const y = wfY - Math.sin(phase) * 26;
+          if (x === midX + 50) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = muted;
+        ctx.font = '500 19px "PingFang SC", "JetBrains Mono", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(state.lang === 'zh' ? '安检滤波通过 · 轻装登车' : 'GATE FILTER PASSED · BOARDING 2027', midX, wfY + 76);
+
+        // Quotes & Whisper
+        ctx.fillStyle = ink;
+        ctx.font = '600 33px "Noto Serif SC", Georgia, serif';
+        const mainQuote = state.lang === 'zh' ? `「${p.quoteZh}」` : `"${p.quoteEn}"`;
+        const subQuote = state.lang === 'zh' ? p.quoteEn : p.quoteZh;
+        const qEndY = wrapCanvasText(ctx, mainQuote, midX, wfY + 140, tw - pad * 2, 46);
+
+        ctx.fillStyle = muted;
+        ctx.font = '400 24px Georgia, "Noto Serif SC", serif';
+        const qSubEndY = wrapCanvasText(ctx, subQuote, midX, qEndY + 40, tw - pad * 2, 34);
+
+        ctx.fillStyle = ink;
+        ctx.font = '400 23px "Noto Serif SC", Georgia, serif';
+        wrapCanvasText(ctx, state.lang === 'zh' ? choice.whisperZh : choice.whisperEn, midX, qSubEndY + 46, tw - pad * 2, 34);
+
+        // Car Host, Brew & QR
+        const metaY = tearY - 68;
+        ctx.textAlign = 'left';
+        ctx.fillStyle = muted;
+        ctx.font = '500 21px "PingFang SC", "JetBrains Mono", sans-serif';
+        ctx.fillText(
+          state.lang === 'zh' ? `${p.carNum}车 ${p.carNameZh} · ${p.nameZh}` : `CAR ${p.carNum} ${p.carNameEn} · ${p.nameEn.toUpperCase()}`,
+          tx + pad,
+          metaY - 26
+        );
+        ctx.fillStyle = ink;
+        ctx.font = '600 23px "PingFang SC", "JetBrains Mono", sans-serif';
+        ctx.fillText(
+          state.lang === 'zh' ? `专属挂耳：${p.coffeeZh} · ${p.coffeeEn}` : `EXCLUSIVE DRIP: ${p.coffeeEn} · ${p.coffeeZh}`,
+          tx + pad,
+          metaY + 10
+        );
+        ctx.strokeStyle = rule;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(tx + pad, metaY + 24);
+        ctx.lineTo(tx + tw - pad - 180, metaY + 24);
+        ctx.stroke();
+        ctx.fillStyle = muted;
+        ctx.font = '400 16px "PingFang SC", "JetBrains Mono", sans-serif';
+        ctx.fillText(
+          state.lang === 'zh' ? '实体挂耳礼盒筹备中 · 凭此电子票根享首批特惠' : 'Physical drip box coming soon · Early-bird perk with stub',
+          tx + pad,
+          metaY + 46
+        );
+
+        const qrSize = 118;
+        const qrX = tx + tw - pad - qrSize;
+        const qrY = metaY - 94;
+        const tmpQr = document.createElement('canvas');
+        tmpQr.width = qrSize;
+        tmpQr.height = qrSize;
+        drawMiniQr(tmpQr, ink, isObsidian ? '#1b1917' : '#f5f1e9', `CS-2027-${p.carNum}-${state.seatNumber}-${name}`);
+        ctx.drawImage(tmpQr, qrX, qrY);
+        ctx.fillStyle = muted;
+        ctx.font = '500 17px "PingFang SC", "JetBrains Mono", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(state.lang === 'zh' ? '扫码领同款车票' : 'SCAN TO BOARD', qrX + qrSize / 2, qrY + qrSize + 24);
+
+        // Perforated tear-off divider
+        ctx.strokeStyle = rule;
+        ctx.lineWidth = 3;
+        ctx.setLineDash([12, 10]);
+        ctx.beginPath();
+        ctx.moveTo(tx + 26, tearY);
+        ctx.lineTo(tx + tw - 26, tearY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#181410';
+        ctx.beginPath();
+        ctx.arc(tx, tearY, 24, 0, Math.PI * 2);
+        ctx.arc(tx + tw, tearY, 24, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Bottom 30%: Detachable Car Souvenir Art Sticker
+        ctx.fillStyle = muted;
+        ctx.font = '500 20px "PingFang SC", "JetBrains Mono", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(
+          state.lang === 'zh' ? `副券 · ${p.carNum}号车厢限定纪念贴纸` : `DETACHABLE STUB · CAR ${p.carNum} ART STICKER`,
+          midX,
+          tearY + 52
+        );
+
+        const artW = 380;
+        const artH = 244;
+        const artX = midX - artW / 2;
+        const artY = tearY + 78;
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.22)';
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetY = 8;
+        ctx.beginPath();
+        ctx.roundRect(artX, artY, artW, artH, 20);
+        ctx.clip();
+        drawPersonaArtwork(ctx, p.id, artX, artY, artW, artH);
+
+        ctx.beginPath();
+        ctx.moveTo(artX + artW - 44, artY + artH);
+        ctx.lineTo(artX + artW, artY + artH - 44);
+        ctx.lineTo(artX + artW, artY + artH);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.fill();
+        ctx.restore();
+
+        ctx.strokeStyle = rule;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(artX, artY, artW, artH, 20);
+        ctx.stroke();
+
+        ctx.fillStyle = ink;
+        ctx.font = '500 22px "Noto Serif SC", Georgia, serif';
+        ctx.fillText(state.lang === 'zh' ? p.artTitleZh : p.artTitleEn, midX, artY + artH + 40);
+
+        ctx.fillStyle = muted;
+        ctx.font = '400 18px "JetBrains Mono", "PingFang SC", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(state.lang === 'zh' ? 'CHRONOS SOUL LAB · 出品' : 'ISSUED BY CHRONOS SOUL LAB', tx + pad, ty + th - 30);
+        ctx.textAlign = 'right';
+        ctx.fillText('CS-2027 MINI-GAME', tx + tw - pad, ty + th - 30);
+
+        const link = document.createElement('a');
+        link.download = `CHRONOS_EXPRESS_CS2027_CAR${p.carNum}.png`;
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        showToast(I18N[state.lang].toastDownloaded);
+      }
+
+      // =========================================================
+      // 10. EVENT LISTENERS
+      // =========================================================
+      document.getElementById('langToggleBtn').addEventListener('click', () => {
+        state.lang = state.lang === 'zh' ? 'en' : 'zh';
+        applyTranslations();
+      });
+
+      document.getElementById('audioToggleBtn').addEventListener('click', toggleAmbient);
+      document.getElementById('resultBgmBtn').addEventListener('click', toggleAmbient);
+      document.getElementById('brandResetBtn').addEventListener('click', () => setStep(1));
+
+      document.getElementById('passengerNameInput').addEventListener('input', (e) => {
+        state.passengerName = e.target.value;
+      });
+
+      document.getElementById('photoUploadInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const dataUrl = ev.target.result;
+          const img = new Image();
+          img.onload = () => {
+            state.photoDataUrl = dataUrl;
+            state.photoImgObj = img;
+            const thumb = document.getElementById('photoPreviewThumb');
+            thumb.innerHTML = `<img src="${dataUrl}" class="h-full w-full object-cover" alt="preview" />`;
+            thumb.classList.remove('hidden');
+            document.getElementById('clearPhotoBtn').classList.remove('hidden');
+            document.getElementById('photoUploadText').textContent = I18N[state.lang].changePhotoBtn;
+            showToast(I18N[state.lang].toastPhotoLoaded);
+          };
+          img.src = dataUrl;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('clearPhotoBtn').addEventListener('click', () => {
+        state.photoDataUrl = null;
+        state.photoImgObj = null;
+        document.getElementById('photoUploadInput').value = '';
+        document.getElementById('photoPreviewThumb').classList.add('hidden');
+        document.getElementById('clearPhotoBtn').classList.add('hidden');
+        document.getElementById('photoUploadText').textContent = I18N[state.lang].uploadPhotoBtn;
+      });
+
+      document.getElementById('customNoiseInput').addEventListener('input', (e) => {
+        state.customNoise = e.target.value;
+        renderStep1Chips();
+      });
+
+      document.getElementById('customDestInput').addEventListener('input', (e) => {
+        state.customDest = e.target.value;
+        renderStep1Chips();
+      });
+
+      document.getElementById('toStep2Btn').addEventListener('click', () => {
+        renderPersonaGrid();
+        renderPersonaPrompt();
+        setStep(2);
+      });
+
+      document.getElementById('backToStep1Btn').addEventListener('click', () => setStep(1));
+
+      document.getElementById('randomPersonaBtn').addEventListener('click', () => {
+        const others = PERSONAS.filter((p) => p.id !== state.personaId);
+        const pick = others[Math.floor(Math.random() * others.length)];
+        state.personaId = pick.id;
+        state.choiceIndex = Math.floor(Math.random() * pick.choices.length);
+        assignSeatNumber();
+        renderPersonaGrid();
+        renderPersonaPrompt();
+        if (state.audioPlaying) playPersonaChord(false);
+      });
+
+      document.getElementById('startFilterBtn').addEventListener('click', runCalibrationAnimation);
+
+      document.getElementById('themePaperBtn').addEventListener('click', () => {
+        state.ticketTheme = 'paper';
+        renderStub();
+      });
+
+      document.getElementById('themeObsidianBtn').addEventListener('click', () => {
+        state.ticketTheme = 'obsidian';
+        renderStub();
+      });
+
+      document.getElementById('stickerPeelBtn').addEventListener('click', () => {
+        state.peeled = !state.peeled;
+        document.getElementById('stickerPeelBtn').classList.toggle('peeled', state.peeled);
+        if (state.peeled) showToast(I18N[state.lang].toastPeel);
+      });
+
+      document.getElementById('photoPosSlider').addEventListener('input', (e) => {
+        state.photoPosY = Number(e.target.value);
+        document.getElementById('photoPosValue').textContent = `${state.photoPosY}%`;
+        const photoImg = document.getElementById('stubPhotoImg');
+        if (photoImg) photoImg.style.objectPosition = `50% ${state.photoPosY}%`;
+      });
+
+      document.getElementById('downloadPngBtn').addEventListener('click', exportStubPng);
+
+      document.getElementById('copyShareTextBtn').addEventListener('click', () => {
+        const p = getPersona();
+        const name = getPassengerDisplayName();
+        const fromText = getResolvedNoiseDisplay();
+        const toText = getResolvedDestDisplay();
+        const caption =
+          state.lang === 'zh'
+            ? `刚过了 2026 站安检，把「${fromText}」自动滤除了！我是 ${name}，已登上 CS-2027 时空列车 ${p.carNum}号${p.carNameZh}（${state.seatNumber} 靠窗座），轻装开往「${toText}」✨ 评论区晒出你的车票，跨年夜随机抽 3 位乘客送真实同款「${p.coffeeZh}」挂耳咖啡！ #2027时空列车 #ChronosExpress`
+            : `Passed Gate 2026 with "${fromText}" filtered out! ${name} is aboard CHRONOS EXPRESS CS-2027 Car ${p.carNum} (Seat ${state.seatNumber}), heading into "${toText}" ✨ Share your stub in the comments—3 passengers win a real ${p.coffeeEn} drip box on NYE! #ChronosExpress #CS2027`;
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(caption).then(() => showToast(I18N[state.lang].toastCopied)).catch(() => fallbackCopy(caption));
+        } else {
+          fallbackCopy(caption);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(I18N[state.lang].toastCopied);
+        } catch (err) {
+          showToast(text);
+        }
+        document.body.removeChild(ta);
+      }
+
+      document.getElementById('tryAnotherPersonaBtn').addEventListener('click', () => setStep(2));
+      document.getElementById('restartAllBtn').addEventListener('click', () => setStep(1));
+
+      // Initialize
+      assignSeatNumber();
+      applyTranslations();
+      setStep(1);
+    })();
+  </script>
+</body>
+</html>
