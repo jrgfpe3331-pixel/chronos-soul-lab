@@ -434,8 +434,8 @@
                   <div id="stubFlavorNote" class="mt-1 text-[8.5px] opacity-60 truncate">实体挂耳礼盒筹备中 · 凭此电子票根享首批特惠</div>
                 </div>
                 <div class="flex shrink-0 flex-col items-center">
-                  <canvas id="miniQrCanvas" width="52" height="52" class="h-[52px] w-[52px] rounded-[2px]"></canvas>
-                  <span id="stubQrCaption" class="mt-1 font-mono-tech text-[8px] tracking-[0.06em] opacity-75">扫码领同款车票</span>
+                  <canvas id="miniQrCanvas" width="148" height="148" class="h-[64px] w-[64px] sm:h-[68px] sm:w-[68px] rounded-[3px] shadow-sm"></canvas>
+                  <span id="stubQrCaption" class="mt-1 font-mono-tech text-[8px] tracking-[0.06em] opacity-75">扫码阅车厢特刊</span>
                 </div>
               </div>
             </div>
@@ -491,7 +491,7 @@
                 <span>调整纪念照位置（上下）</span>
                 <span id="photoPosValue" class="font-mono-tech text-[10px] text-[#c49a6c]">20%</span>
               </div>
-              <input id="photoPosSlider" type="range" min="0" max="100" value="20" class="mt-2 h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-stone-800 accent-[#c49a6c]" />
+              <input id="photoPosSlider" type="range" min="0" max="100" value="40" class="mt-2 h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-stone-800 accent-[#c49a6c]" />
               <div class="mt-1 flex justify-between font-mono-tech text-[9px] text-stone-500">
                 <span>偏上（防切头）</span>
                 <span>居中</span>
@@ -526,6 +526,9 @@
 
             <!-- Switch Car / Restart -->
             <div class="mt-5 border-t border-stone-800/80 pt-4 flex flex-col gap-2">
+              <button id="previewZineBtn" type="button" class="w-full rounded-lg border border-[#c49a6c]/55 bg-[#c49a6c]/10 px-4 py-2.5 text-xs font-medium text-amber-100 transition hover:bg-[#c49a6c]/20">
+                📖 <span data-i18n="previewZineBtn">先预览扫码后的电子微杂志</span>
+              </button>
               <button id="tryAnotherPersonaBtn" type="button" class="w-full rounded-lg border border-stone-700/80 px-4 py-2.5 text-xs text-stone-300 transition hover:border-[#c49a6c]/50 hover:text-amber-100">
                 ↻ <span data-i18n="tryAnother">换一节主题车厢（看其他 4 幅纪念画）</span>
               </button>
@@ -545,6 +548,81 @@
         </div>
 
       </div>
+    </section>
+
+    <!-- DIGITAL ZINE VIEW (Scan Destination: #z01..#z05) -->
+    <section id="zineView" class="hidden fade-in mx-auto max-w-xl pb-12">
+      <!-- Spread 1: Magazine Cover & Sound -->
+      <article class="overflow-hidden rounded-2xl border border-[#c49a6c]/30 bg-[#f5f1e9] text-[#1e1c1a] shadow-[0_28px_70px_rgba(0,0,0,0.55)]">
+        <div class="flex items-center justify-between border-b border-[#1e1c1a]/15 px-6 py-3.5 font-mono-tech text-[10px] tracking-[0.16em] text-[#1e1c1a]/65">
+          <span>CHRONOS SOUL LAB</span>
+          <span id="zineIssueTag">VOL.01 · 01号车厢</span>
+        </div>
+
+        <div class="px-6 pt-6 pb-5 text-center sm:px-8">
+          <p id="zineEyebrow" class="font-mono-tech text-[10px] tracking-[0.2em] text-[#8c673f]">CS-2027 · 车厢限定微杂志</p>
+          <h1 id="zineTitle" class="mt-2 font-serif-editorial text-3xl font-semibold tracking-wide text-[#1e1c1a]">清醒思辨车厢</h1>
+          <p id="zineHost" class="mt-1.5 text-xs text-[#1e1c1a]/65">主理人：苏格拉底 · Socrates</p>
+
+          <!-- Voice Play Bar -->
+          <button id="zineAudioBtn" type="button" class="mt-5 inline-flex items-center gap-2.5 rounded-full bg-[#1e1c1a] px-5 py-2.5 text-xs font-medium text-[#f5f1e9] shadow-md transition hover:bg-[#2f2a25]">
+            <span id="zineAudioDot" class="h-2 w-2 rounded-full bg-[#c49a6c]"></span>
+            <span id="zineAudioText">▶ 播放本车厢声音（人声 + 氛围音）</span>
+          </button>
+          <p id="zineAudioHint" class="mt-2 font-mono-tech text-[9.5px] text-[#1e1c1a]/45">轻点开启，听完可继续下滑阅读</p>
+
+          <!-- Cover Artwork -->
+          <div class="mt-5 overflow-hidden rounded-xl border border-[#1e1c1a]/10 bg-white/60 p-2 shadow-inner">
+            <canvas id="zineArtCanvas" width="600" height="360" class="w-full rounded-lg"></canvas>
+            <p id="zineArtCaption" class="mt-2 pb-1 font-mono-tech text-[9.5px] tracking-[0.08em] text-[#1e1c1a]/55"></p>
+          </div>
+        </div>
+
+        <!-- Spread 2: Short Letter & Quiet Moment -->
+        <div class="border-t border-dashed border-[#1e1c1a]/20 bg-[#efe9dc]/60 px-6 py-6 sm:px-8">
+          <div class="font-mono-tech text-[9.5px] tracking-[0.18em] text-[#8c673f]">02 · 给 2027 的一封短笺</div>
+          <blockquote id="zineQuoteZh" class="mt-3 font-serif-editorial text-lg leading-relaxed text-[#1e1c1a]"></blockquote>
+          <p id="zineQuoteEn" class="mt-1.5 font-serif-editorial text-xs italic text-[#1e1c1a]/60"></p>
+          <p id="zineEssay" class="mt-4 text-[13.5px] leading-7 text-[#1e1c1a]/80"></p>
+        </div>
+
+        <!-- Spread 3: Drip Coffee Card -->
+        <div class="border-t border-dashed border-[#1e1c1a]/20 px-6 py-5 sm:px-8">
+          <div class="flex items-center justify-between gap-4">
+            <div>
+              <div class="font-mono-tech text-[9.5px] tracking-[0.18em] text-[#8c673f]">03 · 本车厢专属挂耳</div>
+              <div id="zineCoffeeName" class="mt-1 font-serif-editorial text-xl font-semibold text-[#1e1c1a]">娜玲珑 · NARINO</div>
+              <p id="zineCoffeeNote" class="mt-1 text-xs leading-relaxed text-[#1e1c1a]/65"></p>
+            </div>
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#c49a6c]/50 bg-[#c49a6c]/15 font-serif-editorial text-lg text-[#8c673f]">
+              ☕
+            </div>
+          </div>
+          <p class="mt-3 rounded-lg bg-[#1e1c1a]/[0.04] px-3 py-2 text-[11px] text-[#1e1c1a]/60">
+            实体挂耳礼盒筹备中 · 凭 CS-2027 电子票根享首批特惠
+          </p>
+        </div>
+
+        <!-- Spread 4: CTA to Mint Ticket + Future Teaser -->
+        <div class="border-t border-[#1e1c1a]/15 bg-[#1b1917] px-6 py-6 text-center text-[#f5f1e9] sm:px-8">
+          <div class="font-mono-tech text-[9.5px] tracking-[0.18em] text-[#c49a6c]">04 · 轮到你出发</div>
+          <h2 class="mt-1.5 font-serif-editorial text-xl text-amber-50">想把自己的名字印上 2027 列车吗？</h2>
+          <p class="mt-1.5 text-xs text-stone-400">过安检滤掉 2026 的旧执念，免费领取一张专属 CS-2027 电子票根。</p>
+          <button id="zineToTicketBtn" type="button" class="mt-4 w-full rounded-xl bg-gradient-to-r from-[#c49a6c] to-[#d9b385] px-5 py-3 text-sm font-semibold text-[#181410] shadow-lg transition hover:brightness-105">
+            我也登车 · 领一张我的 CS-2027 车票 →
+          </button>
+
+          <!-- Flip between 5 cars -->
+          <div class="mt-5 border-t border-stone-800/90 pt-4">
+            <div class="mb-2.5 font-mono-tech text-[9.5px] tracking-[0.12em] text-stone-500">翻阅其他车厢特刊</div>
+            <div id="zineCarTabs" class="flex flex-wrap items-center justify-center gap-1.5"></div>
+          </div>
+
+          <p class="mt-4 font-mono-tech text-[9.5px] tracking-[0.08em] text-stone-500">
+            未来预告 · 车厢思辨小客厅（筹备中）
+          </p>
+        </div>
+      </article>
     </section>
   </main>
 
@@ -599,19 +677,20 @@
           paperStyleLabel: '切换车票纸质风格',
           stylePaper: '暖白棉纸票',
           styleObsidian: '深炭黑石票',
-          playBgm: '聆听车厢配乐',
-          pauseBgm: '暂停车厢配乐',
+          playBgm: '聆听车厢声音',
+          pauseBgm: '暂停车厢声音',
           copyCaption: '复制晒票文案',
+          previewZineBtn: '先预览扫码后的电子微杂志',
           tryAnother: '换一节主题车厢（看其他 4 幅纪念画）',
           restartAll: '修改乘车人、照片或滤除事项',
           qrInfoTitle: '车票二维码的玩法',
-          qrInfoBody: '部署到独立站后，朋友扫描你发在朋友圈或小红书的车票二维码，就能直接进站听同款车厢配乐，并领一张写着自己名字和座位号的 CS-2027 时空列车票。',
-          audioOnLabel: '配乐 开',
-          audioOffLabel: '配乐 关',
+          qrInfoBody: '每节车厢的二维码已直连对应的电子微杂志（#z01–#z05）。朋友扫码后先进入该车厢特刊听声音、读短笺、看挂耳风味，再点底部按钮即可领一张自己的 CS-2027 车票。',
+          audioOnLabel: '声音 开',
+          audioOffLabel: '声音 关',
           toastDownloaded: '已保存高清 CS-2027 时空列车票根 PNG！',
           toastCopied: '已复制晒票文案，可直接发朋友圈或小红书！',
           toastPeel: '实体版中，这幅副券小画会做成可撕贴纸，贴在杯子或手机壳上。',
-          toastAudioOn: '已开启车厢专属配乐',
+          toastAudioOn: '已开启车厢声音（人声试听 + 氛围音）',
           toastAudioOff: '已暂停配乐',
           toastPhotoLoaded: '纪念照已添加，会一起印在车票上！'
         },
@@ -706,6 +785,7 @@
       const PERSONAS = [
         {
           id: 'socrates',
+          voiceFile: './audio/01-socrates.mp3',
           carNum: '01',
           carNameZh: '清醒思辨车厢',
           carNameEn: 'CLARITY CAR',
@@ -752,6 +832,7 @@
         },
         {
           id: 'luyu',
+          voiceFile: './audio/02-luyu.mp3',
           carNum: '02',
           carNameZh: '听水煮茶车厢',
           carNameEn: 'TEA RITUAL CAR',
@@ -798,6 +879,7 @@
         },
         {
           id: 'vangogh',
+          voiceFile: './audio/03-vangogh.mp3',
           carNum: '03',
           carNameZh: '星夜画室车厢',
           carNameEn: 'STARLIGHT CAR',
@@ -844,6 +926,7 @@
         },
         {
           id: 'laozi',
+          voiceFile: './audio/04-laozi.mp3',
           carNum: '04',
           carNameZh: '道法自然车厢',
           carNameEn: 'DAO EASE CAR',
@@ -890,6 +973,7 @@
         },
         {
           id: 'kyle',
+          voiceFile: './audio/05-kyle.mp3',
           carNum: '05',
           carNameZh: '精灵咖啡餐车',
           carNameEn: 'COFFEE ELF DINER',
@@ -945,7 +1029,7 @@
         passengerName: '',
         photoDataUrl: null,
         photoImgObj: null,
-        photoPosY: 20,
+        photoPosY: 40,
         selectedNoiseIds: ['overthinking'],
         customNoise: '',
         selectedDestIds: ['axis'],
@@ -1022,6 +1106,64 @@
         playWarmNote(pickB * 2, 3.6, 1.35, 0.09);
       }
 
+      let voiceAudio = null;
+      let currentVoiceId = null;
+
+      function stopVoiceClip() {
+        if (voiceAudio) {
+          try {
+            voiceAudio.pause();
+            voiceAudio.currentTime = 0;
+          } catch (e) {}
+          voiceAudio = null;
+          currentVoiceId = null;
+        }
+      }
+
+      function playCurrentCarVoice() {
+        stopVoiceClip();
+        const p = getPersona();
+        if (!p || !p.voiceFile || !state.audioPlaying) return;
+        const audio = new Audio(p.voiceFile);
+        audio.preload = 'auto';
+        audio.volume = 0.92;
+        voiceAudio = audio;
+        currentVoiceId = p.id;
+        audio.addEventListener('ended', () => {
+          if (voiceAudio === audio) {
+            // Keep gentle ambient synth running after voice intro ends
+            if (masterGain && audioCtx) {
+              try { masterGain.gain.setTargetAtTime(0.14, audioCtx.currentTime, 0.35); } catch (e) {}
+            }
+          }
+        });
+        audio.addEventListener('error', () => {
+          // Graceful fallback to pure ambient synth when MP3 is not yet placed in ./audio/
+          if (voiceAudio === audio) {
+            voiceAudio = null;
+            currentVoiceId = null;
+            if (masterGain && audioCtx) {
+              try { masterGain.gain.setTargetAtTime(0.14, audioCtx.currentTime, 0.25); } catch (e) {}
+            }
+          }
+        });
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise
+            .then(() => {
+              // Duck ambient slightly while character voice speaks
+              if (voiceAudio === audio && masterGain && audioCtx) {
+                try { masterGain.gain.setTargetAtTime(0.055, audioCtx.currentTime, 0.25); } catch (e) {}
+              }
+            })
+            .catch(() => {
+              if (voiceAudio === audio && masterGain && audioCtx) {
+                try { masterGain.gain.setTargetAtTime(0.14, audioCtx.currentTime, 0.25); } catch (e) {}
+              }
+            });
+        }
+      }
+
       function startAmbient() {
         initAudio();
         state.audioPlaying = true;
@@ -1031,11 +1173,13 @@
         ambientTimer = setInterval(() => {
           if (state.audioPlaying) playPersonaChord(false);
         }, 4200);
+        playCurrentCarVoice();
         showToast(I18N[state.lang].toastAudioOn);
       }
 
       function stopAmbient() {
         state.audioPlaying = false;
+        stopVoiceClip();
         if (ambientTimer) {
           clearInterval(ambientTimer);
           ambientTimer = null;
@@ -1054,14 +1198,20 @@
         const label = document.getElementById('audioLabel');
         const resText = document.getElementById('resultBgmText');
         const dict = I18N[state.lang];
+        const zineDot = document.getElementById('zineAudioDot');
+        const zineText = document.getElementById('zineAudioText');
         if (state.audioPlaying) {
           dot.className = 'h-1.5 w-1.5 rounded-full bg-[#c49a6c] animate-pulse';
           label.textContent = dict.audioOnLabel;
           resText.textContent = dict.pauseBgm;
+          if (zineDot) zineDot.className = 'h-2 w-2 rounded-full bg-[#c49a6c] animate-pulse';
+          if (zineText) zineText.textContent = state.lang === 'zh' ? '❚❚ 暂停本车厢声音' : '❚❚ Pause Car Audio';
         } else {
           dot.className = 'h-1.5 w-1.5 rounded-full bg-stone-500';
           label.textContent = dict.audioOffLabel;
           resText.textContent = dict.playBgm;
+          if (zineDot) zineDot.className = 'h-2 w-2 rounded-full bg-[#c49a6c]';
+          if (zineText) zineText.textContent = state.lang === 'zh' ? '▶ 播放本车厢声音（人声 + 氛围音）' : '▶ Play Car Voice & Ambient';
         }
       }
 
@@ -1431,39 +1581,33 @@
         return parts.join(' · ');
       }
 
-      function drawMiniQr(canvas, darkColor, lightColor, seedStr) {
+      // Verified ISO/IEC 18004 QR Codes (Version 4-M, 33x33) -> direct to each car's Digital Zine (#z01..#z05)
+      const LIVE_BASE_URL = 'https://jrgfpe3331-pixel.github.io/chronos-soul-lab/';
+      const LIVE_QR_MATRICES = {"socrates": ["111111100000111010011001001111111", "100000100100111101101010101000001", "101110101000010100000110101011101", "101110101100001011010010101011101", "101110101001000101010111001011101", "100000101100101110101110001000001", "111111101010101010101010101111111", "000000001110001100111111100000000", "101111100110011101010000001111100", "111000011101100011111111001101101", "011000100110000101100110111010110", "110010011000001110100111011011110", "000010101001100101100010010111001", "011001011001011110010101001001011", "011001101101011000000000011111010", "111011000110001010010110011100100", "011010110111100011001001110110001", "010111011000001010111011001101101", "110011110111100110101110011110110", "100101001011110100101101001111101", "111111100110101011110000110011011", "111001010110111101011101101001001", "100001110010010110001000001101010", "101111010000000100100111101111100", "101001100011001101100000111110001", "000000001000000010110010100010101", "111111100110111110101111101010100", "100000101011010010000111100011101", "101110101011001100100010111111000", "101110101110011111111100010010111", "101110101001110001000000111101000", "100000100111001010101111011011100", "111111101110110001011001111100010"], "luyu": ["111111100100111010011001001111111", "100000100100111101101010101000001", "101110101000010100000110101011101", "101110101100001011010010101011101", "101110101000000101010111001011101", "100000101101101110101110001000001", "111111101010101010101010101111111", "000000001110101100111111100000000", "101111100110011101010000001111100", "011010011001100011111111001101101", "011010100000000101100110111010110", "110000011100001110100111011011110", "110010100101000101100010010111001", "010000000001011110010101001001011", "011001110101111000000000011111010", "111111010110101010010110011100100", "011010110111100011001001110110001", "010101011100001010111011001101101", "010011110011100110101110011110110", "100111001001111100101101001111101", "001001101100101011110000110011011", "110000001100011101011101101001001", "100101110011010110001000001101010", "100011000000000100100111101111100", "101001110010001101100000111110001", "000000001000010010110010100010101", "111111100010100111101111101010100", "100000101001000010100111100011101", "101110101111010100100010111111000", "101110101111110111111100010010111", "101110101000010001000000111101000", "100000100111001010101111011011100", "111111101111110001011001111100010"], "vangogh": ["111111100000111010011001001111111", "100000100100111101101010101000001", "101110101100010100000110101011101", "101110101000101011010010101011101", "101110101010100101010111001011101", "100000101100101110101110001000001", "111111101010101010101010101111111", "000000001110001100111111100000000", "101111100111011101010000001111100", "111010011101100011111111001101101", "011001100100000101100110111010110", "010000011000001110100111011011110", "110001101111000101100010010111001", "001101001011111110010101001001011", "010101111101111000000000011111010", "110111010110001010010110011100100", "011010110110100011001001110110001", "110101011000011010111011001101101", "100000110011111110101110011110110", "000100001111100100101101001111101", "001001101100011011110000110011011", "101001010101110101011101101001001", "101001111010010110001000001101010", "100111000000000100100111101111100", "100001100011001101100000111110001", "000000001100000010110010100010101", "111111100100110111101111101010100", "100000101001010010000111100011101", "101110101101101100100010111111000", "101110101101110111111100010010111", "101110101000010001000000111101000", "100000100111001010101111011011100", "111111101110110001011001111100010"], "laozi": ["111111100100111010011001001111111", "100000100100111101101010101000001", "101110101110010100000110101011101", "101110101110001011010010101011101", "101110101010100101010111001011101", "100000101101001110101110001000001", "111111101010101010101010101111111", "000000001110101100111111100000000", "101111100111011101010000001111100", "011010011101100011111111001101101", "011011100010000101100110111010110", "100010011000001110100111011011110", "110001100101000101100010010111001", "000101011010011110010101001001011", "011001101101111000000000011111010", "111111001111101010010110011100100", "010010110110100011001001110110001", "010101011100001010111011001101101", "000011110101110110101110011110110", "000101001011111100101101001111101", "011011100010001011110000110011011", "111101011110111101011101101001001", "100101111011010110001000001101010", "101111001000000100100111101111100", "100001110010001101100000111110001", "000000001000000010110010100010101", "111111100100101110001111101010100", "100000101001000010100111100011101", "101110101101100100100010111111000", "101110101111111111111100010010111", "101110101000010001000000111101000", "100000100110001010101111011011100", "111111101111110001011001111100010"], "kyle": ["111111100000111010011001001111111", "100000100100111101101010101000001", "101110101010010100000110101011101", "101110101010101011010010101011101", "101110101000000101010111001011101", "100000101100001110101110001000001", "111111101010101010101010101111111", "000000001110001100111111100000000", "101111100110011101010000001111100", "111010011001100011111111001101101", "011000100110000101100110111010110", "000010011100001110100111011011110", "110010101111000101100010010111001", "011000010000111110010101001001011", "010101100101111000000000011111010", "110111001111001010010110011100100", "010010110111100011001001110110001", "110101011000011010111011001101101", "110000110101101110101110011110110", "100110001101100100101101001111101", "011011100010111011110000110011011", "100100000111010101011101101001001", "101001110010010110001000001101010", "101011001000000100100111101111100", "101001100011001101100000111110001", "000000001100010010110010100010101", "111111100010111110001111101010100", "100000101001010010000111100011101", "101110101111011100100010111111000", "101110101101111111111100010010111", "101110101000010001000000111101000", "100000100110001010101111011011100", "111111101110110001011001111100010"]};
+
+      function drawMiniQr(canvas, personaId) {
         const ctx = canvas.getContext('2d');
         const size = canvas.width;
-        const cells = 15;
-        const cell = size / cells;
-        ctx.fillStyle = lightColor;
+        const matrix = LIVE_QR_MATRICES[personaId] || LIVE_QR_MATRICES.socrates;
+        const modules = matrix.length; // 33
+        const qz = 2;
+        const total = modules + qz * 2;
+        const cell = size / total;
+
+        // Always render dark modules on warm ivory paper for reliable WeChat / iOS / Android scanning
+        ctx.fillStyle = '#f5f1e9';
         ctx.fillRect(0, 0, size, size);
-        ctx.fillStyle = darkColor;
+        ctx.fillStyle = '#1e1c1a';
 
-        let hash = 0;
-        for (let i = 0; i < seedStr.length; i++) {
-          hash = ((hash << 5) - hash + seedStr.charCodeAt(i)) | 0;
-        }
-
-        function drawFinder(ox, oy) {
-          for (let y = 0; y < 5; y++) {
-            for (let x = 0; x < 5; x++) {
-              if (x === 0 || y === 0 || x === 4 || y === 4 || (x === 2 && y === 2)) {
-                ctx.fillRect((ox + x) * cell, (oy + y) * cell, Math.ceil(cell), Math.ceil(cell));
-              }
-            }
-          }
-        }
-        drawFinder(0, 0);
-        drawFinder(cells - 5, 0);
-        drawFinder(0, cells - 5);
-
-        for (let y = 0; y < cells; y++) {
-          for (let x = 0; x < cells; x++) {
-            if ((x < 6 && y < 6) || (x >= cells - 6 && y < 6) || (x < 6 && y >= cells - 6)) continue;
-            hash = (hash * 1664525 + 1013904223) | 0;
-            if ((hash >>> 24) % 2 === 0) {
-              ctx.fillRect(x * cell, y * cell, Math.ceil(cell), Math.ceil(cell));
+        for (let r = 0; r < modules; r++) {
+          const row = matrix[r];
+          for (let c = 0; c < modules; c++) {
+            if (row[c] === '1') {
+              const x = Math.floor((c + qz) * cell);
+              const y = Math.floor((r + qz) * cell);
+              const w = Math.ceil((c + qz + 1) * cell) - x;
+              const h = Math.ceil((r + qz + 1) * cell) - y;
+              ctx.fillRect(x, y, w, h);
             }
           }
         }
@@ -1503,6 +1647,8 @@
 
       function setStep(nextStep) {
         state.step = nextStep;
+        const zineEl = document.getElementById('zineView');
+        if (zineEl) zineEl.classList.add('hidden');
         [1, 2, 3, 4].forEach((s) => {
           const sec = document.getElementById('step' + s);
           if (s === nextStep) sec.classList.remove('hidden');
@@ -1601,7 +1747,7 @@
             assignSeatNumber();
             renderPersonaGrid();
             renderPersonaPrompt();
-            if (state.audioPlaying) playPersonaChord(false);
+            if (state.audioPlaying) { playPersonaChord(false); if (currentVoiceId !== getPersona().id) playCurrentCarVoice(); }
           });
           grid.appendChild(card);
         });
@@ -1790,7 +1936,7 @@
           document.getElementById('stubCarLine').textContent = `${p.carNum}车 ${p.carNameZh} · ${p.nameZh}`;
           document.getElementById('stubFlavorLine').textContent = `专属挂耳：${p.coffeeZh} · ${p.coffeeEn}`;
           document.getElementById('stubFlavorNote').textContent = '实体挂耳礼盒筹备中 · 凭此电子票根享首批特惠';
-          document.getElementById('stubQrCaption').textContent = '扫码领同款车票';
+          document.getElementById('stubQrCaption').textContent = '扫码阅车厢特刊';
           document.getElementById('stubArtHeader').textContent = `副券 · ${p.carNum}号车厢限定纪念贴纸`;
           document.getElementById('stubArtTitle').textContent = p.artTitleZh;
         } else {
@@ -1800,7 +1946,7 @@
           document.getElementById('stubCarLine').textContent = `CAR ${p.carNum} ${p.carNameEn} · ${p.nameEn.toUpperCase()}`;
           document.getElementById('stubFlavorLine').textContent = `EXCLUSIVE DRIP: ${p.coffeeEn} · ${p.coffeeZh}`;
           document.getElementById('stubFlavorNote').textContent = 'Physical drip box coming soon · Early-bird perk with stub';
-          document.getElementById('stubQrCaption').textContent = 'SCAN TO BOARD';
+          document.getElementById('stubQrCaption').textContent = 'SCAN FOR ZINE';
           document.getElementById('stubArtHeader').textContent = `DETACHABLE STUB · CAR ${p.carNum} ART STICKER`;
           document.getElementById('stubArtTitle').textContent = p.artTitleEn;
         }
@@ -1811,12 +1957,7 @@
         drawPersonaArtwork(artCtx, p.id, 0, 0, artCanvas.width, artCanvas.height);
 
         const qrCanvas = document.getElementById('miniQrCanvas');
-        drawMiniQr(
-          qrCanvas,
-          isObsidian ? '#f0ebe1' : '#1e1c1a',
-          isObsidian ? '#1b1917' : '#f5f1e9',
-          `CS-2027-${p.carNum}-${state.seatNumber}-${name}`
-        );
+        drawMiniQr(qrCanvas, p.id);
 
         document.getElementById('resultHeading').textContent =
           state.lang === 'zh'
@@ -2174,18 +2315,18 @@
           metaY + 46
         );
 
-        const qrSize = 118;
+        const qrSize = 148;
         const qrX = tx + tw - pad - qrSize;
-        const qrY = metaY - 94;
+        const qrY = metaY - 118;
         const tmpQr = document.createElement('canvas');
         tmpQr.width = qrSize;
         tmpQr.height = qrSize;
-        drawMiniQr(tmpQr, ink, isObsidian ? '#1b1917' : '#f5f1e9', `CS-2027-${p.carNum}-${state.seatNumber}-${name}`);
+        drawMiniQr(tmpQr, p.id);
         ctx.drawImage(tmpQr, qrX, qrY);
         ctx.fillStyle = muted;
         ctx.font = '500 17px "PingFang SC", "JetBrains Mono", sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(state.lang === 'zh' ? '扫码领同款车票' : 'SCAN TO BOARD', qrX + qrSize / 2, qrY + qrSize + 24);
+        ctx.fillText(state.lang === 'zh' ? '扫码阅车厢特刊' : 'SCAN FOR ZINE', qrX + qrSize / 2, qrY + qrSize + 24);
 
         // Perforated tear-off divider
         ctx.strokeStyle = rule;
@@ -2290,10 +2431,45 @@
             state.photoDataUrl = dataUrl;
             state.photoImgObj = img;
             const thumb = document.getElementById('photoPreviewThumb');
-            thumb.innerHTML = `<img src="${dataUrl}" class="h-full w-full object-cover" alt="preview" />`;
+            thumb.innerHTML = `<img src="${dataUrl}" class="h-full w-full object-cover" style="object-position: 50% 40%;" alt="preview" />`;
             thumb.classList.remove('hidden');
             document.getElementById('clearPhotoBtn').classList.remove('hidden');
             document.getElementById('photoUploadText').textContent = I18N[state.lang].changePhotoBtn;
+            // Reset to balanced upper-center portrait default (40%), then try browser FaceDetector if available
+            state.photoPosY = 40;
+            const sliderEl = document.getElementById('photoPosSlider');
+            const valEl = document.getElementById('photoPosValue');
+            if (sliderEl) sliderEl.value = '40';
+            if (valEl) valEl.textContent = '40%';
+            if ('FaceDetector' in window) {
+              try {
+                const detector = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 1 });
+                detector.detect(img).then((faces) => {
+                  if (faces && faces.length > 0 && img.naturalHeight > 0 && img.naturalWidth > 0) {
+                    const box = faces[0].boundingBox;
+                    const faceCenterY = (box.y + box.height * 0.48) / img.naturalHeight;
+                    // Map normalized face center into object-position percentage so face sits cleanly near upper-center
+                    const imgRatio = img.naturalWidth / img.naturalHeight;
+                    let posY = 40;
+                    if (imgRatio < 1) {
+                      const visibleH = imgRatio; // relative to naturalHeight for a 1:1 square frame
+                      const targetOffset = faceCenterY - visibleH * 0.46;
+                      posY = Math.round((targetOffset / Math.max(0.01, 1 - visibleH)) * 100);
+                    } else {
+                      posY = Math.round(faceCenterY * 100);
+                    }
+                    posY = Math.max(10, Math.min(80, posY));
+                    state.photoPosY = posY;
+                    if (sliderEl) sliderEl.value = String(posY);
+                    if (valEl) valEl.textContent = `${posY}%`;
+                    const stubImg = document.getElementById('stubPhotoImg');
+                    if (stubImg) stubImg.style.objectPosition = `50% ${posY}%`;
+                    const tImg = thumb.querySelector('img');
+                    if (tImg) tImg.style.objectPosition = `50% ${posY}%`;
+                  }
+                }).catch(() => {});
+              } catch (err) {}
+            }
             showToast(I18N[state.lang].toastPhotoLoaded);
           };
           img.src = dataUrl;
@@ -2336,7 +2512,7 @@
         assignSeatNumber();
         renderPersonaGrid();
         renderPersonaPrompt();
-        if (state.audioPlaying) playPersonaChord(false);
+        if (state.audioPlaying) { playPersonaChord(false); if (currentVoiceId !== getPersona().id) playCurrentCarVoice(); }
       });
 
       document.getElementById('startFilterBtn').addEventListener('click', runCalibrationAnimation);
@@ -2405,7 +2581,123 @@
       // Initialize
       assignSeatNumber();
       applyTranslations();
-      setStep(1);
+      const ZINE_CONTENT = {
+        socrates: {
+          quoteZh: '「未经审视的日子，只是在重复惯性；停下来问一句，风味才会舒展。」',
+          quoteEn: 'An unexamined rush only repeats yesterday; pause, and the flavor unfolds.',
+          essayZh: '01 号车厢不急着给你标准答案。2026 年里那些让你反复内耗的小事，大多只是缺了一个安静追问的角落。先喝一口温热的咖啡，把脑子里的杂音拆成两半：哪些是眼下能改的，哪些只是多余的担心？把多余的留在 2026 站台，剩下的，轻装带走。',
+          coffeeNoteZh: '柑橘与可可尾韵平衡，清澈利落，适合想理清思路的清晨。'
+        },
+        luyu: {
+          quoteZh: '「世事急湍，能辨出此刻水温刚好，便是安住。」',
+          quoteEn: 'Stillness is knowing the water is just warm enough.',
+          essayZh: '02 号车厢没有催促的闹钟，只有水沸的轻响。过去一年赶路太快，连呼吸都忘了留白。新的一年不需要把日程排得更满，只要偶尔允许自己离席三分钟，看热气慢慢散开，你会发现心里早就有了节奏。',
+          coffeeNoteZh: '清润茶感与轻盈花香，不喧哗，像午后一场刚好的静坐。'
+        },
+        vangogh: {
+          quoteZh: '「黑夜从来不缺星光，只是你需要先让自己停下脚步抬头看。」',
+          quoteEn: 'The night is never short of stars—only of quiet eyes looking up.',
+          essayZh: '03 号车厢收留所有敏感、疲惫、但依然想把日子过出颜色的人。哪怕这一年偶有灰暗的时刻，也别急着否定自己。就像画布上的漩涡，光往往就藏在笔触最浓的地方。2027，保留一点天真与热忱。',
+          coffeeNoteZh: '明亮果酸里带着温柔甜感，层次丰富，越凉越有惊喜。'
+        },
+        laozi: {
+          quoteZh: '「少则得，多则惑；风味自会舒展，你也是。」',
+          quoteEn: 'Less brings clarity; flavor unfolds in its own time, and so do you.',
+          essayZh: '04 号车厢信奉「做减法」。我们习惯用更多计划、更多要求去对抗焦虑，却忘了最好的状态往往是松弛下来、顺势而行。把背在身上的多余执念卸下，留出空白，新的好事才有地方落脚。',
+          coffeeNoteZh: '温润醇厚、回甘悠长，喝完像给紧绷的肩膀松了松绑。'
+        },
+        kyle: {
+          quoteZh: '「大事先放一边，今天先把眼前这一杯热气腾腾的咖啡喝完。」',
+          quoteEn: 'Set the grand plans aside for a minute—enjoy this warm cup first.',
+          essayZh: '05 号车厢是全车最轻松的一站。没有什么问题大到不能先歇五分钟。如果这一年你已经很努力了，那就给自己颁一枚无声的勋章。带着具体而微的喜悦上车，2027 会有新的好风味在前面等你。',
+          coffeeNoteZh: '馥郁花香与莓果甜韵，轻快明亮，一闻到心情就会变好。'
+        }
+      };
+
+      function openZine(personaId) {
+        const idx = PERSONAS.findIndex((p) => p.id === personaId);
+        if (idx >= 0) state.personaIndex = idx;
+        const p = getPersona();
+        const copy = ZINE_CONTENT[p.id] || ZINE_CONTENT.socrates;
+
+        [1, 2, 3, 4].forEach((s) => {
+          document.getElementById('step' + s).classList.add('hidden');
+          const badge = document.querySelector(`[data-step-badge="${s}"]`);
+          if (badge) badge.className = 'rounded-full px-2.5 py-0.5 text-stone-600';
+        });
+        document.getElementById('zineView').classList.remove('hidden');
+
+        document.getElementById('zineIssueTag').textContent = `VOL.${p.carNum} · ${p.carNum}号车厢`;
+        document.getElementById('zineTitle').textContent = p.carNameZh;
+        document.getElementById('zineHost').textContent = `主理人：${p.nameZh} · ${p.nameEn}`;
+        document.getElementById('zineArtCaption').textContent = p.artTitleZh;
+        document.getElementById('zineQuoteZh').textContent = copy.quoteZh;
+        document.getElementById('zineQuoteEn').textContent = copy.quoteEn;
+        document.getElementById('zineEssay').textContent = copy.essayZh;
+        document.getElementById('zineCoffeeName').textContent = `${p.coffeeZh} · ${p.coffeeEn}`;
+        document.getElementById('zineCoffeeNote').textContent = copy.coffeeNoteZh;
+
+        const zCanvas = document.getElementById('zineArtCanvas');
+        const zCtx = zCanvas.getContext('2d');
+        zCtx.clearRect(0, 0, zCanvas.width, zCanvas.height);
+        drawPersonaArtwork(zCtx, p.id, 0, 0, zCanvas.width, zCanvas.height);
+
+        const tabs = document.getElementById('zineCarTabs');
+        tabs.innerHTML = '';
+        PERSONAS.forEach((item) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const active = item.id === p.id;
+          btn.className = active
+            ? 'rounded-full border border-[#c49a6c] bg-[#c49a6c]/20 px-2.5 py-1 text-[10.5px] text-amber-100'
+            : 'rounded-full border border-stone-700/80 px-2.5 py-1 text-[10.5px] text-stone-400 hover:border-stone-500 hover:text-stone-200';
+          btn.textContent = `${item.carNum} ${item.nameZh}`;
+          btn.addEventListener('click', () => {
+            openZine(item.id);
+            if (state.audioPlaying) {
+              playPersonaChord(false);
+              if (currentVoiceId !== item.id) playCurrentCarVoice();
+            }
+          });
+          tabs.appendChild(btn);
+        });
+
+        updateAudioUI();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.getElementById('zineAudioBtn').addEventListener('click', toggleAmbient);
+      document.getElementById('previewZineBtn').addEventListener('click', () => openZine(getPersona().id));
+      document.getElementById('zineToTicketBtn').addEventListener('click', () => {
+        if (history.replaceState) {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+        setStep(1);
+      });
+
+      function routeFromHash() {
+        const hash = (window.location.hash || '').toLowerCase();
+        const map = {
+          '#z01': 'socrates', '#zine-01': 'socrates', '#zine': 'socrates',
+          '#z02': 'luyu', '#zine-02': 'luyu',
+          '#z03': 'vangogh', '#zine-03': 'vangogh',
+          '#z04': 'laozi', '#zine-04': 'laozi',
+          '#z05': 'kyle', '#zine-05': 'kyle'
+        };
+        if (map[hash]) {
+          openZine(map[hash]);
+          return true;
+        }
+        return false;
+      }
+
+      window.addEventListener('hashchange', () => {
+        routeFromHash();
+      });
+
+      if (!routeFromHash()) {
+        setStep(1);
+      }
     })();
   </script>
 </body>
